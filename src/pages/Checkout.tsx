@@ -24,7 +24,7 @@ export default function Checkout() {
   const nav = useNavigate()
   const { cart, total, clear } = useShop()
   const [f, setF] = useState<CheckoutForm>(initialForm)
-  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID())
+  const [idempotencyKey] = useState(() => crypto.randomUUID())
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   if (!cart.length) return <Empty text={t('cart.empty')} to="/catalog" cta={t('nav.catalog')} />

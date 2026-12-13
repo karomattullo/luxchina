@@ -25,6 +25,7 @@ const COLORS: Record<string, string> = {
   cancelled: 'bg-neutral-200 text-neutral-600',
 }
 function currentCode(o: Order): string {
+  if (o.status === 'cancelled') return 'cancelled'
   const history = [...(o.tracking_history ?? [])].sort((a,b) =>
     new Date(a.created_at).getTime() - new Date(b.created_at).getTime() || a.seq - b.seq)
   return history[history.length - 1]?.status?.code ?? o.status

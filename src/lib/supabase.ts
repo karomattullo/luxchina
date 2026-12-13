@@ -1,9 +1,12 @@
 import { createClient } from '@supabase/supabase-js'
 
-const url = import.meta.env.VITE_SUPABASE_URL
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+// This Preview is intentionally connected to the LUXCHINA Production project.
+// Checkout and admin actions will affect live Production data.
+const productionUrl = 'https://fbhoiffvepelmqcbexpc.supabase.co'
+const productionAnonKey = 'sb_publishable_CzeyRYwbjqxlJBsQOzLZ5g_N35V99vz'
+
+const url = import.meta.env.VITE_SUPABASE_URL || productionUrl
+const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || productionAnonKey
 
 export const isSupabaseConfigured = Boolean(url && anonKey)
-
-// Placeholders keep the app rendering when .env.local is missing; the layout shows a setup banner.
-export const supabase = createClient(url ?? 'http://localhost:54321', anonKey ?? 'missing-anon-key')
+export const supabase = createClient(url, anonKey)

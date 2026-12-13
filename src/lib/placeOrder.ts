@@ -30,9 +30,10 @@ export async function placeOrder(
     idempotencyKey,
   }
   const r = await create(input)
-  const lines: WaLine[] = r.items?.length
-    ? r.items.map((i) => ({ name: i.name_tj || i.name_ru, size: i.size, color: i.color, quantity: i.quantity, unit_price: i.unit_price }))
-    : cart.map((l) => ({ name: l.name_tj, size: l.size, color: l.color, quantity: l.quantity, unit_price: l.unit_price }))
+  // Prices in the WhatsApp summary come only from the server response, never from local cart state.
+  const lines: WaLine[] = (r.items ?? []).map((i) => ({
+    name: i.name_tj || i.name_ru, size: i.size, color: i.color, quantity: i.quantity, unit_price: i.unit_price,
+  }))
   const waUrl = buildWhatsAppUrl({
     orderNumber: r.order_number, name: form.name.trim(), phone: form.phone.trim(), lines, total: r.total,
   })

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ErrorBox, input, Loading, btn } from '../components/ui'
 import { useLang } from '../i18n'
@@ -6,7 +6,7 @@ import type { DictKey } from '../i18n/dict'
 import { money } from '../lib/products'
 import { supabase } from '../lib/supabase'
 import { useLoad } from '../lib/useLoad'
-import type { Order, TrackingStatus, OrderStatus, PaymentStatus } from '../types/database'
+import type { Order, TrackingStatus, PaymentStatus } from '../types/database'
 import {
   adminOrder, adminOrders, adminTrackingStatuses, setAdminDeliveryFee,
   setAdminOrderWeight, setAdminTrackingStatus,
@@ -26,7 +26,7 @@ const COLORS: Record<string, string> = {
 function currentCode(o: Order): string {
   const history = [...(o.tracking_history ?? [])].sort((a,b) =>
     new Date(a.created_at).getTime() - new Date(b.created_at).getTime() || a.seq - b.seq)
-  return history.at(-1)?.status?.code ?? o.status
+  return history[history.length - 1]?.status?.code ?? o.status
 }
 export function StatusBadge({ s }: { s: string }) {
   const { t } = useLang()
@@ -144,17 +144,17 @@ export function OrderDetail() {
       <div className="rounded-2xl bg-white p-5 shadow-card">
         <label className="mb-2 block text-sm font-medium">{t('track.status')}</label>
         <select className={input} value={status} disabled={locked || saving} onChange={(e) => change(e.target.value)}>
-          {statuses.map((s) => <option key={s.id} value={s.code}>{name(s)}</option>)}
+          {!statuses.some((s) => s.code === status) && <option value={status}>{status}</option>}{statuses.map((s) => <option key={s.id} value={s.code}>{name(s)}</option>)}
           {locked && <option value="cancelled">{t('status.cancelled')}</option>}
-          {!locked && <option value="cancelled">{t('status.cancelled')}</option>}
+          {!locked && !(o.tracking_history?.length) && <option value="cancelled">{t('status.cancelled')}</option>}
         </select>
         {!locked && nextStatuses.length > 0 && <p className="mt-2 text-xs text-neutral-500">{t('a.nextStatus')}: {name(nextStatuses[0])}</p>}
         {locked && <p className="mt-2 text-xs text-neutral-500">{t('a.cancelLocked')}</p>}
       </div>
-      {o.cargo_weight_kg !== null && !locked && (
+      {!locked && (
         <div className="rounded-2xl bg-white p-5 shadow-card">
           <label className="mb-2 block text-sm font-medium">{t('a.actualWeightKg')}</label>
-          <div className="flex gap-2"><input className={input} type="number" min="0.001" step="0.001" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder={String(o.cargo_weight_kg)} />
+          <div className="flex gap-2"><input className={input} type="number" min="0.001" step="0.001" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder={o.cargo_weight_kg === null ? '' : String(o.cargo_weight_kg)} />
             <button type="button" disabled={saving || !weight || Number(weight) <= 0} className={btn} onClick={() => run(() => setAdminOrderWeight(o.id, Number(weight)))}>{t('a.save')}</button></div>
         </div>
       )}

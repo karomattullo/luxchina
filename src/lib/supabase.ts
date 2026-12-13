@@ -1,12 +1,13 @@
 import { createClient } from '@supabase/supabase-js'
 
-// This Preview is intentionally connected to the LUXCHINA Production project.
-// Checkout and admin actions will affect live Production data.
-const productionUrl = 'https://fbhoiffvepelmqcbexpc.supabase.co'
-const productionAnonKey = 'sb_publishable_CzeyRYwbjqxlJBsQOzLZ5g_N35V99vz'
+// This branch is isolated to the LUXCHINA TEST Supabase project.
+// Never fall back to Production credentials in a TEST build.
+const testUrl = 'https://vieywnwltygfvjliaqdc.supabase.co'
+const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
-const url = import.meta.env.VITE_SUPABASE_URL || productionUrl
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || productionAnonKey
+if (!anonKey) {
+  throw new Error('LUXCHINA TEST configuration is incomplete: VITE_SUPABASE_ANON_KEY is missing.')
+}
 
-export const isSupabaseConfigured = Boolean(url && anonKey)
-export const supabase = createClient(url, anonKey)
+export const isSupabaseConfigured = true
+export const supabase = createClient(testUrl, anonKey)

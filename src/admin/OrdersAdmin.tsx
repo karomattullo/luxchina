@@ -12,12 +12,13 @@ import {
   setAdminOrderWeight, setAdminTrackingStatus,
 } from './db'
 
-const TRACKING_CODES = ['accepted','packed','to_china_warehouse','at_china_warehouse','departed','border_crossed','in_isfara','ready_for_delivery']
+const TRACKING_CODES = ['accepted','packed','to_china_warehouse','at_china_warehouse','departed','border_crossed','in_isfara','ready_for_delivery','completed']
 const COLORS: Record<string, string> = {
   accepted: 'bg-red-100 text-brand-red', packed: 'bg-blue-100 text-blue-800',
   to_china_warehouse: 'bg-purple-100 text-purple-800', at_china_warehouse: 'bg-indigo-100 text-indigo-800',
   departed: 'bg-amber-100 text-amber-800', border_crossed: 'bg-teal-100 text-teal-800',
   in_isfara: 'bg-cyan-100 text-cyan-800', ready_for_delivery: 'bg-green-100 text-green-800',
+  completed: 'bg-green-100 text-green-800',
   new: 'bg-red-100 text-brand-red', confirmed: 'bg-blue-100 text-blue-800',
   ordered_from_china: 'bg-purple-100 text-purple-800', in_transit: 'bg-amber-100 text-amber-800',
   arrived: 'bg-teal-100 text-teal-800', delivered: 'bg-green-100 text-green-800',
@@ -96,6 +97,7 @@ export function OrderDetail() {
   const change = async (code: string) => {
     if (code === status) return
     if (code === 'cancelled') {
+      if (status === 'completed') return
       if (!window.confirm(t('a.confirmCancel'))) return
       await run(async () => {
         const { error: e } = await supabase.from('orders').update({ status: 'cancelled' }).eq('id', o.id)
@@ -146,7 +148,7 @@ export function OrderDetail() {
         <select className={input} value={status} disabled={locked || saving} onChange={(e) => change(e.target.value)}>
           {!statuses.some((s) => s.code === status) && <option value={status}>{status}</option>}{statuses.filter((s) => s.code === status || (nextStatuses.length > 0 && s.sort_order === nextStatuses[0].sort_order)).map((s) => <option key={s.id} value={s.code}>{name(s)}</option>)}
           {locked && <option value="cancelled">{t('status.cancelled')}</option>}
-          {!locked && !(o.tracking_history?.length) && <option value="cancelled">{t('status.cancelled')}</option>}
+          {!locked && status !== 'completed' && <option value="cancelled">{t('status.cancelled')}</option>}
         </select>
         {!locked && nextStatuses.length > 0 && <p className="mt-2 text-xs text-neutral-500">{t('a.nextStatus')}: {name(nextStatuses[0])}</p>}
         {locked && <p className="mt-2 text-xs text-neutral-500">{t('a.cancelLocked')}</p>}

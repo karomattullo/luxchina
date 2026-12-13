@@ -22,6 +22,7 @@ export interface Order {
   delivery_fee: number | null; international_shipping_fee: number | null
   delivery_fee_pending: boolean; international_fee_pending: boolean
   cargo_weight_kg: number | null; cargo_rate_per_kg: number | null; cargo_weight_is_actual: boolean
+  tracking_history?: { created_at: string; seq: number; status: { code: string; name_tj: string; name_ru: string } | null }[]
 }
 export interface OrderItem {
   id: string; order_id: string; product_id: string | null; product_name: string

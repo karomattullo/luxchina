@@ -1,19 +1,12 @@
 import { createClient } from '@supabase/supabase-js'
 
-// The Cloudflare PR Preview must use the TEST project even when Cloudflare
-// exposes Production build variables to Preview builds.
-const testPreviewUrl = 'https://vieywnwltygfvjliaqdc.supabase.co'
-const testPreviewAnonKey = 'sb_publishable_zVBk1z5OzV-pjfNSTzaJOA_9f0weuFz'
-const isTestPreview = typeof window !== 'undefined'
-  && window.location.hostname === 'fix-supabase-v2-integration-luxchina.amir-abos-2202.workers.dev'
+// This Preview is intentionally connected to the LUXCHINA Production project.
+// Checkout and admin actions will affect live Production data.
+const productionUrl = 'https://fbhoiffvepelmqcbexpc.supabase.co'
+const productionAnonKey = 'sb_publishable_CzeyRYwbjqxlJBsQOzLZ5g_N35V99vz'
 
-const url = isTestPreview
-  ? testPreviewUrl
-  : (import.meta.env.VITE_SUPABASE_URL || testPreviewUrl)
-const anonKey = isTestPreview
-  ? testPreviewAnonKey
-  : (import.meta.env.VITE_SUPABASE_ANON_KEY || testPreviewAnonKey)
+const url = import.meta.env.VITE_SUPABASE_URL || productionUrl
+const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || productionAnonKey
 
 export const isSupabaseConfigured = Boolean(url && anonKey)
-
 export const supabase = createClient(url, anonKey)

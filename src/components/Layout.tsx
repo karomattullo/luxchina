@@ -38,10 +38,15 @@ export default function Layout() {
   useEffect(() => { setQ(sp.get('q') ?? '') }, [sp])
   const submit = (e: FormEvent) => { e.preventDefault(); nav(`/catalog?q=${encodeURIComponent(q.trim())}`) }
   const search = (
-    <form onSubmit={submit} className="relative w-full" role="search">
-      <IconSearch className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#8ca0bf]" />
+    <form onSubmit={submit} className="group relative flex w-full items-center rounded-[1.35rem] border border-[#dce7f7] bg-white p-1.5 shadow-[0_8px_24px_rgba(27,66,120,.07)] transition duration-300 focus-within:border-[#8bb5ff] focus-within:shadow-[0_10px_30px_rgba(23,105,255,.13)]" role="search">
+      <span className="ml-2.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#eef4ff] text-[#4776bd] transition group-focus-within:bg-[#e4eeff] group-focus-within:text-[#1769ff]">
+        <IconSearch className="h-[18px] w-[18px]" />
+      </span>
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('nav.search')} enterKeyHint="search"
-        className="h-12 w-full rounded-2xl border border-[#e3ebf8] bg-[#f5f8fe] pl-12 pr-4 text-sm text-[#14294b] outline-none transition placeholder:text-[#91a0b8] focus:border-[#7ba9ff] focus:bg-white focus:ring-4 focus:ring-blue-100/70" />
+        className="h-10 min-w-0 flex-1 border-0 bg-transparent px-3 text-sm font-medium text-[#14294b] outline-none placeholder:text-[#9aa9bd] focus:ring-0" />
+      <button type="submit" aria-label={t('nav.search')} className="flex h-10 shrink-0 items-center justify-center rounded-xl bg-[#1769ff] px-4 text-sm font-bold text-white shadow-[0_4px_12px_rgba(23,105,255,.22)] transition hover:bg-[#0f58e6] active:scale-[.97]">
+        <span className="hidden sm:inline">Ҷустуҷӯ</span><span className="text-lg sm:ml-2">→</span>
+      </button>
     </form>
   )
   const chip = (on: boolean) => `shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${on ? 'bg-[#1769ff] text-white shadow-[0_7px_18px_rgba(23,105,255,.22)]' : 'border border-[#e7eef8] bg-white text-[#526783] hover:border-blue-200 hover:bg-blue-50'}`

@@ -16,7 +16,7 @@ export function ErrorBox({ msg }: { msg: string }) {
 export function Empty({ text, to, cta }: { text: string; to?: string; cta?: string }) {
   return (
     <div className="mx-auto max-w-sm animate-fade-up py-16 text-center">
-      <img src="/logo.png" alt="" className="mx-auto mb-4 h-20 w-20 rounded-2xl object-contain opacity-70" />
+      <div aria-hidden="true" className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#102344] text-sm font-black tracking-[-.06em]"><span className="text-white">LUX</span><span className="text-[#4f9bff]">CHINA</span></div>
       <p className="text-neutral-500">{text}</p>
       {to && cta && <Link to={to} className={`${btn} mt-6`}>{cta}</Link>}
     </div>

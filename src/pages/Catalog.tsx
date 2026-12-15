@@ -6,7 +6,7 @@ import { fetchCategories, fetchProducts, finalPrice } from '../lib/products'
 import { useLoad } from '../lib/useLoad'
 import { useShop } from '../store/shop'
 
-const pill = (on: boolean) => `rounded-full border px-4 py-2 text-sm font-medium transition ${on ? 'border-brand-red bg-brand-red text-white' : 'border-neutral-300 bg-white hover:border-brand-black'}`
+const pill = (on: boolean) => `rounded-full border px-4 py-2 text-sm font-semibold transition ${on ? 'border-transparent bg-gradient-to-r from-[#168bff] to-[#263fe8] text-white shadow-[0_6px_16px_rgba(23,105,255,.20)]' : 'border-[#e2ebfa] bg-white/85 text-[#17345f] shadow-sm hover:border-blue-300 hover:bg-blue-50'}`
 
 export default function Catalog() {
   const { t, pick } = useLang()

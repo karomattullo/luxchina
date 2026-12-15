@@ -12,7 +12,7 @@ import Track from './pages/Track'
 export default function App() {
   return (
     <Routes>
-      <Route element={<Layout />}>
+      <Route path="/" element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="catalog" element={<Catalog />} />
         <Route path="product/:id" element={<ProductPage />} />

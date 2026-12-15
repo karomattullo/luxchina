@@ -13,26 +13,35 @@ import { adminOrders, adminProducts } from './db'
 import { OrderDetail, Orders, StatusBadge } from './OrdersAdmin'
 import { ProductForm, Products } from './ProductsAdmin'
 
-interface Auth { ready: boolean; isAdmin: boolean; login: (e: string, p: string) => Promise<boolean>; logout: () => Promise<void> }
+interface Auth { ready: boolean; isAdmin: boolean; login: (e: string, p: string) => Promise<string | null>; logout: () => Promise<void> }
 const Ctx = createContext<Auth | null>(null)
 
-async function checkAdmin(): Promise<boolean> {
-  const { data: { session } } = await supabase.auth.getSession()
-  if (!session) return false
-  const { data } = await supabase.from('profiles').select('role').eq('id', session.user.id).maybeSingle()
-  return data?.role === 'admin' // real protection is RLS in the database; this only decides what to show
+async function checkAdmin(userId?: string): Promise<{ ok: boolean; reason?: string }> {
+  let id = userId
+  if (!id) {
+    const { data, error } = await supabase.auth.getSession()
+    if (error) return { ok: false, reason: `Session: ${error.message}` }
+    id = data.session?.user.id
+  }
+  if (!id) return { ok: false, reason: 'Session not found' }
+  const { data, error } = await supabase.from('profiles').select('role').eq('id', id).maybeSingle()
+  if (error) return { ok: false, reason: `Profile query: ${error.message}` }
+  if (!data) return { ok: false, reason: 'Profile row not found' }
+  if (data.role !== 'admin') return { ok: false, reason: `Profile role is ${String(data.role)}` }
+  return { ok: true } // real protection is RLS in the database; this only decides what to show
 }
 
 function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false)
   const [isAdmin, setAdmin] = useState(false)
-  useEffect(() => { checkAdmin().then(setAdmin).catch(() => setAdmin(false)).finally(() => setReady(true)) }, [])
+  useEffect(() => { checkAdmin().then((result) => setAdmin(result.ok)).catch(() => setAdmin(false)).finally(() => setReady(true)) }, [])
   const login = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) return false
-    const ok = await checkAdmin()
-    if (!ok) await supabase.auth.signOut()
-    setAdmin(ok); return ok
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) return `Auth: ${error.message}`
+    const result = await checkAdmin(data.user.id)
+    if (!result.ok) await supabase.auth.signOut()
+    setAdmin(result.ok)
+    return result.ok ? null : result.reason ?? 'Admin check failed'
   }
   const logout = async () => { await supabase.auth.signOut(); setAdmin(false) }
   return <Ctx.Provider value={{ ready, isAdmin, login, logout }}>{children}</Ctx.Provider>
@@ -43,8 +52,8 @@ function Login() {
   const { t } = useLang()
   const { login } = useAuth()
   const [email, setEmail] = useState(''); const [pw, setPw] = useState('')
-  const [err, setErr] = useState(false); const [busy, setBusy] = useState(false)
-  const submit = async (e: FormEvent) => { e.preventDefault(); setBusy(true); setErr(!(await login(email.trim(), pw))); setBusy(false) }
+  const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false)
+  const submit = async (e: FormEvent) => { e.preventDefault(); setBusy(true); setErr(await login(email.trim(), pw)); setBusy(false) }
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-[#f8faff] via-[#edf4ff] to-[#e5eeff] px-4">
       <form onSubmit={submit} className="w-full max-w-sm animate-fade-up space-y-4 rounded-[2rem] border border-white/90 bg-white/75 p-6 shadow-[0_20px_60px_rgba(36,83,150,.16)] backdrop-blur-xl">
@@ -52,7 +61,7 @@ function Login() {
         <h1 className="text-center text-lg font-extrabold">{t('admin.login')}</h1>
         <input className={input} type="email" required autoComplete="username" placeholder={t('a.email')} value={email} onChange={(e) => setEmail(e.target.value)} />
         <input className={input} type="password" required autoComplete="current-password" placeholder={t('a.password')} value={pw} onChange={(e) => setPw(e.target.value)} />
-        {err && <p className="text-sm text-brand-red">{t('a.loginFail')}</p>}
+        {err && <p className="text-sm text-brand-red">{t('a.loginFail')} ({err})</p>}
         <button disabled={busy} className={`${btn} w-full`}>{t('admin.login')}</button>
         <div className="text-center"><LangSwitcher /></div>
       </form>

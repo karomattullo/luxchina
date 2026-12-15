@@ -40,7 +40,7 @@ const CATEGORY_BACKGROUNDS = [
 ]
 
 export default function Home() {
-  const { t, pick } = useLang()
+  const { t, pick, lang } = useLang()
   const prods = useLoad(fetchProducts)
   const cats = useLoad(fetchCategories)
   const list = prods.data ?? []

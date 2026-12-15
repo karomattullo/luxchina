@@ -44,23 +44,23 @@ export default function Track() {
   return (
     <div className="mx-auto max-w-lg animate-fade-up">
       {fresh && orderNumber && (
-        <div className="mb-6 rounded-[1.7rem] border border-white bg-gradient-to-br from-[#eaf2ff] to-white p-5 text-center shadow-[0_12px_34px_rgba(36,83,150,.09)]">
+        <div className="mb-6 rounded-[1.8rem] border border-[#dfe9f8] bg-gradient-to-br from-[#eaf2ff] to-white p-6 text-center shadow-[0_14px_36px_rgba(29,64,116,.08)]">
           <p className="text-sm text-neutral-600">{t('order.number')}</p>
-          <p className="text-3xl font-bold text-brand-red">{orderNumber}</p>
+          <p className="text-3xl font-black tracking-tight text-[#1769ff]">{orderNumber}</p>
           <p className="mt-2 text-sm">{t('order.thanks')}</p>
           <p className="mt-2 text-sm">{t('order.payNote')}</p>
           {wa && <a href={wa} className={`${btn} mt-4`}>{t('order.openWa')}</a>}
         </div>
       )}
-      <h1 className="text-2xl font-extrabold md:text-3xl">{t('track.title')}</h1>
+      <h1 className="text-2xl font-black tracking-tight text-[#14294b] md:text-3xl">{t('track.title')}</h1>
       <form onSubmit={submit} className="mt-4 space-y-3">
         <input className={input} required value={num} onChange={(e) => setNum(e.target.value)} placeholder={t('order.number')} />
         <input className={input} required type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t('checkout.phone')} />
         <button className={`${btn} w-full`}>{t('track.find')}</button>
       </form>
-      {msg && <p className="mt-4 text-sm text-brand-red">{msg}</p>}
+      {msg && <p className="mt-4 text-sm text-[#1769ff]">{msg}</p>}
       {res && (
-        <div className="mt-6 space-y-4 rounded-[1.7rem] border border-white bg-gradient-to-br from-white to-[#f5f8ff] p-5 text-sm shadow-[0_12px_34px_rgba(36,83,150,.09)]">
+        <div className="mt-6 space-y-4 rounded-[1.8rem] border border-[#e4ecf7] bg-white p-5 text-sm shadow-[0_12px_34px_rgba(29,64,116,.07)]">
           <div>
             <p className="font-bold">{res.order_number}</p>
             <p className="mt-1 font-semibold text-brand-red">{res.history.length ? name({ name_tj: res.history[res.history.length - 1].name_tj, name_ru: res.history[res.history.length - 1].name_ru }) : t('track.status')}</p>

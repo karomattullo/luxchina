@@ -63,7 +63,7 @@ export default function Layout() {
       <header className="sticky top-0 z-40 border-b border-[#e8eef8] bg-white/95 shadow-[0_7px_24px_rgba(28,62,111,.055)] backdrop-blur-xl">
         <div className="mx-auto max-w-[1440px] px-4 md:px-8">
           <div className="flex min-h-[76px] items-center gap-4 md:min-h-[88px] md:gap-7">
-            <Link to="/" aria-label="LUXCHINA" className="flex shrink-0 items-center"><img src="/logo.png" alt="LUXCHINA" className="h-12 w-auto object-contain md:h-[60px]" /></Link>
+            <Link to="/" aria-label="LUXCHINA" className="flex shrink-0 items-center"><span className="inline-flex items-center rounded-xl bg-[#102344] px-3.5 py-2.5 text-[19px] font-black tracking-[-.06em] shadow-sm md:text-[22px]"><span className="text-white">LUX</span><span className="text-[#4f9bff]">CHINA</span></span></Link>
             <div className="hidden max-w-[560px] flex-1 md:block">{search}</div>
             <div className="ml-auto flex items-center gap-2">
               <div className="hidden lg:block"><LangSwitcher /></div>
@@ -84,7 +84,7 @@ export default function Layout() {
       <footer className="mt-12 bg-[#102344] text-blue-100">
         <div className="mx-auto grid max-w-[1440px] gap-9 px-5 py-12 md:grid-cols-[1.4fr_1fr_1fr] md:px-8 md:py-16">
           <div>
-            <span className="inline-flex rounded-2xl bg-white p-2.5"><img src="/logo.png" alt="LUXCHINA" className="h-14 w-auto object-contain" /></span>
+            <span className="inline-flex items-center rounded-2xl bg-[#18345d] px-4 py-3 text-2xl font-black tracking-[-.06em]"><span className="text-white">LUX</span><span className="text-[#4f9bff]">CHINA</span></span>
             <p className="mt-4 max-w-sm text-sm leading-6 text-blue-200">{t('brand.tagline')}</p>
             <p className="mt-5 text-[10px] font-bold uppercase tracking-[.24em] text-blue-400">Shopping made simple · China to Tajikistan</p>
           </div>

@@ -52,7 +52,7 @@ export default function ProductCard({ p }: { p: Product }) {
         </div>
       </Link>
       <button type="button" onClick={() => toggleFav(p.id)} aria-label={t('nav.favorites')} aria-pressed={fav}
-        className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-2xl border border-white/80 bg-white/95 shadow-[0_4px_14px_rgba(20,48,88,.12)] transition hover:scale-105 active:scale-95 ${fav ? 'text-[#1769ff]' : 'text-[#526783]'}`}>
+        className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-2xl border border-white/80 bg-white/95 shadow-[0_4px_14px_rgba(20,48,88,.12)] transition hover:scale-105 active:scale-95 ${fav ? 'text-[#e53945]' : 'text-[#526783]'}`}>
         <IconHeart className="h-[18px] w-[18px]" filled={fav} />
       </button>
     </article>

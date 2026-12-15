@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import AdminApp from './admin/AdminApp'
+import Account from './pages/Account'
 import Layout from './components/Layout'
 import Cart from './pages/Cart'
 import Catalog, { Favorites } from './pages/Catalog'
@@ -21,6 +22,7 @@ export default function App() {
         <Route path="checkout" element={<Checkout />} />
         <Route path="order/:orderNumber" element={<Track />} />
         <Route path="track" element={<Track />} />
+        <Route path="account" element={<Account />} />
         <Route path="*" element={<NotFound />} />
       </Route>
       <Route path="admin/*" element={<AdminApp />} />

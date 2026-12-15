@@ -147,7 +147,7 @@ export function OrderDetail() {
       <div className="rounded-2xl bg-white p-5 shadow-card">
         <label className="mb-2 block text-sm font-medium">{t('track.status')}</label>
         <select className={input} value={status} disabled={locked || saving} onChange={(e) => change(e.target.value)}>
-          {!statuses.some((s) => s.code === status) && <option value={status}>{status}</option>}{statuses.filter((s) => s.code === status || (nextStatuses.length > 0 && s.sort_order === nextStatuses[0].sort_order)).map((s) => <option key={s.id} value={s.code}>{name(s)}</option>)}
+          {!statuses.some((s) => s.code === status) && <option value={status}>{status}</option>}{statuses.map((s) => <option key={s.id} value={s.code}>{name(s)}</option>)}
           {locked && <option value="cancelled">{t('status.cancelled')}</option>}
           {!locked && status !== 'completed' && o.status !== 'delivered' && <option value="cancelled">{t('status.cancelled')}</option>}
         </select>

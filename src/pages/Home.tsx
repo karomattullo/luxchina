@@ -115,6 +115,15 @@ export default function Home() {
       {prods.loading && <div className="mt-10"><ProductSkeletons n={4} /></div>}
       {prods.error && <div className="mt-8"><ErrorBox msg={prods.error} /></div>}
       {!prods.loading && !prods.error && list.length === 0 && <div className="mt-10"><Empty text={t('home.noProducts')} to="/catalog" cta={t('home.shopNow')} /></div>}
+      {!prods.loading && !prods.error && list.length > 0 && (
+        <section className="mt-14 md:mt-20">
+          <div className="mb-5 flex items-end justify-between gap-3">
+            <div><p className="mb-1 text-[11px] font-bold uppercase tracking-[.22em] text-brand-red">LUXCHINA CATALOG</p><h2 className="text-xl font-extrabold tracking-tight md:text-2xl">{lang === 'tj' ? 'Ҳамаи маҳсулот' : 'Все товары'}</h2></div>
+            <Link to="/catalog" className="shrink-0 text-sm font-bold text-brand-red hover:underline">{t('home.seeAll')} →</Link>
+          </div>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">{list.slice(0, 8).map((p) => <ProductCard key={p.id} p={p} />)}</div>
+        </section>
+      )}
       <Section title={t('home.recommended')} items={list.filter((p) => p.is_featured)} to="/catalog" />
       <Section title={t('home.new')} items={list.filter((p) => p.is_new)} to="/catalog" />
       <Section title={t('home.sale')} items={list.filter((p) => p.discount_price !== null)} to="/catalog?sale=1" />

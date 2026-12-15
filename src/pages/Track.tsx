@@ -44,7 +44,7 @@ export default function Track() {
   return (
     <div className="mx-auto max-w-lg animate-fade-up">
       {fresh && orderNumber && (
-        <div className="mb-6 rounded-2xl bg-brand-gray p-5 text-center">
+        <div className="mb-6 rounded-[1.7rem] border border-white bg-gradient-to-br from-[#eaf2ff] to-white p-5 text-center shadow-[0_12px_34px_rgba(36,83,150,.09)]">
           <p className="text-sm text-neutral-600">{t('order.number')}</p>
           <p className="text-3xl font-bold text-brand-red">{orderNumber}</p>
           <p className="mt-2 text-sm">{t('order.thanks')}</p>
@@ -60,7 +60,7 @@ export default function Track() {
       </form>
       {msg && <p className="mt-4 text-sm text-brand-red">{msg}</p>}
       {res && (
-        <div className="mt-6 space-y-4 rounded-2xl border border-neutral-100 p-5 text-sm shadow-card">
+        <div className="mt-6 space-y-4 rounded-[1.7rem] border border-white bg-gradient-to-br from-white to-[#f5f8ff] p-5 text-sm shadow-[0_12px_34px_rgba(36,83,150,.09)]">
           <div>
             <p className="font-bold">{res.order_number}</p>
             <p className="mt-1 font-semibold text-brand-red">{res.history.length ? name({ name_tj: res.history[res.history.length - 1].name_tj, name_ru: res.history[res.history.length - 1].name_ru }) : t('track.status')}</p>
@@ -70,7 +70,7 @@ export default function Track() {
             <ol className="space-y-2">
               {res.steps.map((s) => (
                 <li key={s.code} className="flex items-start gap-2">
-                  <span className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${s.current ? 'bg-brand-red' : s.reached ? 'bg-green-600' : 'bg-neutral-300'}`} />
+                  <span className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${s.current ? 'bg-[#1769ff]' : s.reached ? 'bg-green-600' : 'bg-neutral-300'}`} />
                   <span className={s.current ? 'font-bold' : s.reached ? 'text-neutral-700' : 'text-neutral-400'}>{name(s)}</span>
                 </li>
               ))}

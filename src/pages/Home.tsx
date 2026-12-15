@@ -5,9 +5,9 @@ import ProductCard from '../components/ProductCard'
 import { btn, Empty, ErrorBox, ProductSkeletons } from '../components/ui'
 import { useLang } from '../i18n'
 import type { DictKey } from '../i18n/dict'
-import { fetchCategories, fetchProducts } from '../lib/products'
+import { fetchBanners, fetchCategories, fetchProducts } from '../lib/products'
 import { useLoad } from '../lib/useLoad'
-import type { Product } from '../types/database'
+import type { Banner, Product } from '../types/database'
 
 function Section({ title, items, to, eyebrow }: { title: string; items: Product[]; to: string; eyebrow: string }) {
   const { t } = useLang()
@@ -34,12 +34,14 @@ export default function Home() {
   const { t, pick, lang } = useLang()
   const prods = useLoad(fetchProducts)
   const cats = useLoad(fetchCategories)
+  const banners = useLoad(fetchBanners)
   const list = prods.data ?? []
   const shots = list.filter((p) => p.images[0]).slice(0, 3)
   const catImg = (id: string) => list.find((p) => p.category_id === id && p.images[0])?.images[0]
 
   return (
     <div className="pb-5">
+      {banners.data && banners.data.length > 0 && <section className="mb-6 grid gap-4 md:grid-cols-2">{banners.data.map((b: Banner) => <a key={b.id} href={b.link_url || "/catalog"} className="group relative block aspect-[16/7] min-h-[180px] overflow-hidden rounded-[1.8rem] border border-[#e1eafa] bg-[#102344] shadow-[0_14px_38px_rgba(31,70,130,.10)]"><img src={b.image_url} alt={lang === "tj" ? b.title_tj : b.title_ru} className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.025]" /><div className="absolute inset-0 bg-gradient-to-r from-[#07172e]/85 via-[#07172e]/45 to-transparent" /><div className="absolute inset-y-0 left-0 flex max-w-[78%] flex-col justify-center p-5 text-white sm:p-7"><h2 className="text-xl font-black leading-tight sm:text-2xl md:text-3xl">{lang === "tj" ? b.title_tj : b.title_ru}</h2>{(lang === "tj" ? b.subtitle_tj : b.subtitle_ru) && <p className="mt-2 line-clamp-2 text-xs leading-5 text-white/85 sm:text-sm">{lang === "tj" ? b.subtitle_tj : b.subtitle_ru}</p>}<span className="mt-4 inline-flex w-fit rounded-full bg-white px-4 py-2 text-xs font-extrabold text-[#1769ff]">LUXCHINA ↗</span></div></a>)}</section>}
       <section className="relative isolate overflow-hidden rounded-[2rem] border border-[#e1eafa] bg-[#edf3ff] shadow-[0_18px_55px_rgba(31,70,130,.08)] md:rounded-[2.4rem]">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_20%,rgba(255,255,255,.95),transparent_34%),linear-gradient(120deg,#f4f7ff_0%,#eaf1ff_52%,#dce9ff_100%)]" />
         <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full border-[38px] border-white/30" />

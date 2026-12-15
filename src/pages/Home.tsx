@@ -53,7 +53,7 @@ export default function Home() {
             <p className="mt-5 max-w-lg text-sm leading-7 text-[#647a9b] md:text-base md:leading-8">{t('home.heroSub')}</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link to="/catalog" className={`${btn} !rounded-2xl !bg-[#1769ff] !px-7 !py-3.5 !shadow-[0_12px_25px_rgba(23,105,255,.25)]`}>{t('home.shopNow')} <span className="ml-3">↗</span></Link>
-              <Link to="/catalog?sale=1" className="inline-flex items-center justify-center rounded-2xl border border-white bg-white/80 px-6 py-3.5 text-sm font-extrabold text-[#25436e] shadow-sm transition hover:-translate-y-0.5 hover:bg-white">{t('home.sale')}</Link>
+              <Link to="/catalog?sale=1" className="inline-flex items-center justify-center rounded-2xl border border-[#e53945] bg-[#e53945] px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_8px_20px_rgba(229,57,69,.2)] transition hover:-translate-y-0.5 hover:bg-[#cf2e3a]">{t('home.sale')}</Link>
             </div>
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-[11px] font-bold text-[#7185a4]">
               <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{t('availability.by_order')}</span>

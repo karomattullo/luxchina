@@ -43,7 +43,7 @@ export default function ProductPage() {
       <nav className="mb-4 text-xs text-neutral-500"><Link to="/" className="hover:text-brand-red">{t('nav.home')}</Link> › <Link to="/catalog" className="hover:text-brand-red">{t('nav.catalog')}</Link></nav>
       <div className="grid gap-6 md:grid-cols-2 md:gap-12">
         <div>
-          <div className="relative aspect-square overflow-hidden rounded-[2rem] border border-white bg-gradient-to-br from-[#edf4ff] to-white shadow-[0_14px_38px_rgba(36,83,150,.12)]">
+          <div className="relative aspect-square overflow-hidden rounded-[2rem] border border-[#e4ecf8] bg-gradient-to-br from-white to-[#edf3ff] p-2 shadow-[0_18px_45px_rgba(29,64,116,.10)]">
             {p.images[img] && <img src={p.images[img]} alt={pick(p, 'name')} className="h-full w-full cursor-pointer object-cover" onClick={() => setImg((img + 1) % p.images.length)} />}
             {p.images.length > 1 && <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white">{img + 1} / {p.images.length}</span>}
           </div>
@@ -61,10 +61,10 @@ export default function ProductPage() {
         <div>
           <h1 className="text-2xl font-extrabold leading-tight md:text-3xl">{pick(p, 'name')}</h1>
           <p className="mt-3 flex flex-wrap items-baseline gap-x-3">
-            <span className={`text-3xl font-extrabold ${sale ? 'text-brand-red' : ''}`}>{money(finalPrice(p))}</span>
+            <span className={`text-3xl font-black ${sale ? 'text-[#1769ff]' : 'text-[#14294b]'}`}>{money(finalPrice(p))}</span>
             {sale && <span className="text-lg text-neutral-400 line-through">{money(p.price)}</span>}
           </p>
-          <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-brand-gray px-3 py-1 text-xs font-medium">
+          <p className="mt-2 inline-flex items-center gap-2 rounded-full border border-[#e4edf9] bg-[#f3f7ff] px-3 py-1.5 text-xs font-bold text-[#607694]">
             <span className={`h-2 w-2 rounded-full ${!ok ? 'bg-neutral-400' : p.product_type === 'in_stock' ? 'bg-green-500' : 'bg-amber-500'}`} />{avail}
           </p>
           {p.sizes.length > 0 && (
@@ -78,7 +78,7 @@ export default function ProductPage() {
           {ok && (
             <div className="mt-5 flex items-center gap-3">
               <span className="text-sm font-bold">{t('product.qty')}</span>
-              <div className="flex items-center rounded-full border border-neutral-300">
+              <div className="flex items-center rounded-2xl border border-[#e1e9f5] bg-[#f7f9fd]">
                 <button type="button" className="h-10 w-10 text-lg" onClick={() => setQty(Math.max(1, qty - 1))}>−</button>
                 <span className="w-8 text-center font-semibold">{qty}</span>
                 <button type="button" className="h-10 w-10 text-lg" onClick={() => setQty(Math.min(max, qty + 1))}>+</button>
@@ -91,11 +91,11 @@ export default function ProductPage() {
             <button type="button" disabled={!ok} className={btnDark} onClick={buyNow}>{t('product.buyNow')}</button>
             <button type="button" className={`${chip(fav)} inline-flex items-center gap-2 !rounded-full`} onClick={() => toggleFav(p.id)}><IconHeart className="h-5 w-5" filled={fav} />{t('nav.favorites')}</button>
           </div>
-          {(p.description_tj || p.description_ru) && <div className="mt-8 border-t border-neutral-100 pt-5"><p className="whitespace-pre-line text-sm leading-6 text-neutral-700">{pick(p, 'description')}</p></div>}
+          {(p.description_tj || p.description_ru) && <div className="mt-8 border-t border-[#e8eef7] pt-5"><p className="whitespace-pre-line text-sm leading-6 text-neutral-700">{pick(p, 'description')}</p></div>}
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-[calc(3.9rem+env(safe-area-inset-bottom))] z-20 flex items-center gap-2 border-t border-[#dfe9f9] bg-white/90 p-3 shadow-[0_-8px_28px_rgba(36,83,150,.08)] backdrop-blur-xl md:hidden">
+      <div className="fixed inset-x-0 bottom-[calc(3.9rem+env(safe-area-inset-bottom))] z-20 flex items-center gap-2 border-t border-[#e3ebf7] bg-white/95 p-3 shadow-[0_-8px_28px_rgba(36,83,150,.08)] backdrop-blur-xl md:hidden">
         <button type="button" aria-label={t('nav.favorites')} aria-pressed={fav} onClick={() => toggleFav(p.id)} className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border ${fav ? 'border-brand-red text-brand-red' : 'border-neutral-300'}`}><IconHeart className="h-6 w-6" filled={fav} /></button>
         <button type="button" disabled={!ok} className={`${btn} flex-1`} onClick={addToCart}>{t('product.addToCart')}</button>
         <button type="button" disabled={!ok} className={`${btnDark} flex-1`} onClick={buyNow}>{t('product.buyNow')}</button>

@@ -14,7 +14,7 @@ export default function Cart() {
       <div className="grid gap-6 md:grid-cols-[1fr_340px] md:gap-8">
         <ul className="space-y-3">
           {cart.map((l) => (
-            <li key={l.key} className="flex gap-3 rounded-2xl bg-white p-3 shadow-card md:gap-4 md:p-4">
+            <li key={l.key} className="flex gap-3 rounded-[1.4rem] border border-white bg-gradient-to-br from-white to-[#f5f8ff] p-3 shadow-[0_8px_25px_rgba(36,83,150,.08)] md:gap-4 md:p-4">
               <Link to={`/product/${l.product_id}`} className="h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-brand-gray md:h-28 md:w-24">{l.image && <img src={l.image} alt="" className="h-full w-full object-cover" />}</Link>
               <div className="flex min-w-0 flex-1 flex-col text-sm">
                 <Link to={`/product/${l.product_id}`} className="line-clamp-2 font-semibold hover:text-brand-red">{pick(l, 'name')}</Link>
@@ -32,12 +32,12 @@ export default function Cart() {
             </li>
           ))}
         </ul>
-        <aside className="hidden h-fit rounded-2xl bg-brand-gray p-5 md:block">
+        <aside className="hidden h-fit rounded-[1.5rem] border border-white bg-gradient-to-br from-[#edf4ff] to-white p-5 shadow-[0_10px_30px_rgba(36,83,150,.08)] md:block">
           <p className="flex justify-between text-lg font-extrabold"><span>{t('cart.total')}</span><span>{money(total)}</span></p>
           <Link to="/checkout" className={`${btn} mt-4 w-full`}>{t('cart.checkout')}</Link>
         </aside>
       </div>
-      <div className="fixed inset-x-0 bottom-[calc(3.9rem+env(safe-area-inset-bottom))] z-20 flex items-center gap-3 border-t border-neutral-200 bg-white/95 p-3 backdrop-blur md:hidden">
+      <div className="fixed inset-x-0 bottom-[calc(3.9rem+env(safe-area-inset-bottom))] z-20 flex items-center gap-3 border-t border-[#dfe9f9] bg-white/90 p-3 shadow-[0_-8px_28px_rgba(36,83,150,.08)] backdrop-blur-xl md:hidden">
         <div className="flex-1 leading-tight"><p className="text-xs text-neutral-500">{t('cart.total')}</p><p className="text-lg font-extrabold">{money(total)}</p></div>
         <Link to="/checkout" className={`${btn} flex-1`}>{t('cart.checkout')}</Link>
       </div>

@@ -49,19 +49,19 @@ export default function Home() {
 
   return (
     <div className="pb-4">
-      <section className="relative isolate overflow-hidden rounded-[2rem] bg-[#f4f6fa]">
-        <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-red-100/80 blur-3xl" />
+      <section className="relative isolate overflow-hidden rounded-[2rem] border border-white bg-gradient-to-br from-[#f8faff] via-[#eef4ff] to-[#e7efff] shadow-[0_18px_55px_rgba(36,83,150,.09)]">
+        <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-blue-100/80 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-28 left-[28%] h-72 w-72 rounded-full bg-blue-100/80 blur-3xl" />
         <div className="relative grid min-h-[430px] items-center gap-8 px-6 py-10 sm:px-10 md:grid-cols-[1.05fr_.95fr] md:px-14 md:py-14">
           <div className="max-w-xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white/80 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[.16em] text-neutral-600 shadow-sm">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white bg-white/75 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[.16em] text-[#536987] shadow-[0_5px_16px_rgba(36,83,150,.07)] backdrop-blur">
               <span className="h-2 w-2 rounded-full bg-brand-red" /> LUXCHINA · {t('brand.tagline')}
             </div>
             <h1 className="mt-6 max-w-xl text-[2.55rem] font-black leading-[1.06] tracking-[-.045em] text-[#151923] sm:text-5xl md:text-[3.65rem]">{t('home.heroTitle')}</h1>
             <p className="mt-5 max-w-md text-sm leading-7 text-neutral-600 md:text-base">{t('home.heroSub')}</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link to="/catalog" className={btn}>{t('home.shopNow')} <span className="ml-2">→</span></Link>
-              <Link to="/catalog?sale=1" className="inline-flex items-center justify-center rounded-full border border-neutral-300 bg-white/80 px-6 py-3 text-sm font-bold text-[#151923] transition hover:border-neutral-500 hover:bg-white">{t('home.sale')}</Link>
+              <Link to="/catalog?sale=1" className="inline-flex items-center justify-center rounded-full border border-[#d7e4fa] bg-white/85 px-6 py-3 text-sm font-bold text-[#17345f] shadow-sm transition hover:border-blue-300 hover:bg-white">{t('home.sale')}</Link>
             </div>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-neutral-500">
               <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-green-500" /> {t('availability.by_order')}</span>
@@ -94,7 +94,7 @@ export default function Home() {
       </section>
 
       <section className="mt-5 grid grid-cols-2 gap-3 md:mt-7 md:grid-cols-4 md:gap-4">
-        {BENEFITS.map((b) => <div key={b.title} className="group rounded-2xl border border-neutral-100 bg-white p-4 shadow-[0_5px_25px_rgba(20,30,55,.04)] transition hover:-translate-y-1 hover:shadow-card md:p-5"><span className="inline-flex rounded-xl bg-red-50 p-2.5 text-brand-red">{b.icon}</span><p className="mt-3 text-sm font-extrabold">{t(b.title)}</p><p className="mt-1 text-xs leading-5 text-neutral-500">{t(b.text)}</p></div>)}
+        {BENEFITS.map((b) => <div key={b.title} className="group rounded-[1.4rem] border border-white bg-gradient-to-br from-white to-[#f5f8ff] p-4 shadow-[0_8px_25px_rgba(36,83,150,.07)] transition hover:-translate-y-1 hover:shadow-card md:p-5"><span className="inline-flex rounded-2xl border border-white bg-gradient-to-br from-[#e8f1ff] to-[#f8fbff] p-2.5 text-brand-red shadow-[0_5px_15px_rgba(36,83,150,.08)]">{b.icon}</span><p className="mt-3 text-sm font-extrabold">{t(b.title)}</p><p className="mt-1 text-xs leading-5 text-neutral-500">{t(b.text)}</p></div>)}
       </section>
 
       {cats.data && cats.data.length > 0 && <section className="mt-14 md:mt-20">
@@ -102,7 +102,7 @@ export default function Home() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-6 md:gap-4">
           {cats.data.map((c, i) => {
             const img = catImg(c.id)
-            return <Link key={c.id} to={`/catalog?cat=${c.slug}`} className="group overflow-hidden rounded-2xl border border-neutral-100 bg-white p-2 shadow-[0_5px_25px_rgba(20,30,55,.04)] transition hover:-translate-y-1 hover:shadow-card">
+            return <Link key={c.id} to={`/catalog?cat=${c.slug}`} className="group overflow-hidden rounded-[1.4rem] border border-white bg-gradient-to-br from-white to-[#f5f8ff] p-2 shadow-[0_8px_25px_rgba(36,83,150,.07)] transition hover:-translate-y-1 hover:shadow-card">
               <div className={`relative aspect-square overflow-hidden rounded-xl bg-gradient-to-br ${CATEGORY_BACKGROUNDS[i % CATEGORY_BACKGROUNDS.length]}`}>
                 {img ? <img src={img} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /> : <div className="flex h-full items-center justify-center"><span className="text-5xl font-black text-neutral-400/70">{pick(c, 'name').charAt(0)}</span><span className="absolute bottom-2 right-3 text-[10px] font-black tracking-[.18em] text-neutral-400/70">LUX</span></div>}
               </div>

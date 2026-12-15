@@ -6,7 +6,7 @@ import { fetchCategories, fetchProducts, finalPrice } from '../lib/products'
 import { useLoad } from '../lib/useLoad'
 import { useShop } from '../store/shop'
 
-const pill = (on: boolean) => `rounded-full px-4 py-2.5 text-xs font-bold transition ${on ? 'bg-[#1769ff] text-white shadow-[0_7px_18px_rgba(23,105,255,.2)]' : 'border border-[#e4ebf6] bg-white text-[#526783] hover:border-blue-200 hover:bg-blue-50'}`
+const pill = (on: boolean, sale = false) => `rounded-full px-4 py-2.5 text-xs font-bold transition ${on ? (sale ? 'bg-[#e53945] text-white shadow-[0_7px_18px_rgba(229,57,69,.2)]' : 'bg-[#1769ff] text-white shadow-[0_7px_18px_rgba(23,105,255,.2)]') : 'border border-[#e4ebf6] bg-white text-[#526783] hover:border-blue-200 hover:bg-blue-50'}`
 
 export default function Catalog() {
   const { t, pick } = useLang()
@@ -43,7 +43,7 @@ export default function Catalog() {
           <select className={`${input} !h-10 !w-auto min-w-[145px] shrink-0 !rounded-full !py-2 !text-xs !font-bold`} value={sort} onChange={(e) => set('sort', e.target.value)} aria-label="sort">
             <option value="new">{t('catalog.sortNew')}</option><option value="asc">{t('catalog.sortAsc')}</option><option value="desc">{t('catalog.sortDesc')}</option>
           </select>
-          <button type="button" className={`${pill(sale)} shrink-0`} aria-pressed={sale} onClick={() => set('sale', sale ? '' : '1')}>{t('filter.sale')}</button>
+          <button type="button" className={`${pill(sale, true)} shrink-0`} aria-pressed={sale} onClick={() => set('sale', sale ? '' : '1')}>{t('filter.sale')}</button>
           <button type="button" className={`${pill(stock)} shrink-0`} aria-pressed={stock} onClick={() => set('stock', stock ? '' : '1')}>{t('filter.stock')}</button>
           {!prods.loading && <span className="ml-auto shrink-0 px-2 text-xs font-bold text-[#8292aa]">{items.length} {t('catalog.found')}</span>}
         </div>

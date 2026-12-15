@@ -7,7 +7,7 @@ import { fetchProduct, finalPrice, isAvailable, money } from '../lib/products'
 import { useLoad } from '../lib/useLoad'
 import { useShop } from '../store/shop'
 
-const chip = (on: boolean) => `rounded-xl border px-4 py-2 text-sm font-medium transition ${on ? 'border-brand-black bg-brand-black text-white' : 'border-neutral-300 bg-white hover:border-brand-black'}`
+const chip = (on: boolean) => `rounded-2xl border px-4 py-2.5 text-sm font-semibold transition ${on ? 'border-transparent bg-gradient-to-r from-[#168bff] to-[#263fe8] text-white shadow-[0_7px_18px_rgba(23,105,255,.22)]' : 'border-[#dce7fa] bg-white/90 text-[#17345f] shadow-sm hover:border-blue-300 hover:bg-blue-50'}`
 
 export default function ProductPage() {
   const { id } = useParams()
@@ -43,7 +43,7 @@ export default function ProductPage() {
       <nav className="mb-4 text-xs text-neutral-500"><Link to="/" className="hover:text-brand-red">{t('nav.home')}</Link> › <Link to="/catalog" className="hover:text-brand-red">{t('nav.catalog')}</Link></nav>
       <div className="grid gap-6 md:grid-cols-2 md:gap-12">
         <div>
-          <div className="relative aspect-square overflow-hidden rounded-3xl bg-brand-gray shadow-card">
+          <div className="relative aspect-square overflow-hidden rounded-[2rem] border border-white bg-gradient-to-br from-[#edf4ff] to-white shadow-[0_14px_38px_rgba(36,83,150,.12)]">
             {p.images[img] && <img src={p.images[img]} alt={pick(p, 'name')} className="h-full w-full cursor-pointer object-cover" onClick={() => setImg((img + 1) % p.images.length)} />}
             {p.images.length > 1 && <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white">{img + 1} / {p.images.length}</span>}
           </div>
@@ -95,7 +95,7 @@ export default function ProductPage() {
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-[calc(3.9rem+env(safe-area-inset-bottom))] z-20 flex items-center gap-2 border-t border-neutral-200 bg-white/95 p-3 backdrop-blur md:hidden">
+      <div className="fixed inset-x-0 bottom-[calc(3.9rem+env(safe-area-inset-bottom))] z-20 flex items-center gap-2 border-t border-[#dfe9f9] bg-white/90 p-3 shadow-[0_-8px_28px_rgba(36,83,150,.08)] backdrop-blur-xl md:hidden">
         <button type="button" aria-label={t('nav.favorites')} aria-pressed={fav} onClick={() => toggleFav(p.id)} className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border ${fav ? 'border-brand-red text-brand-red' : 'border-neutral-300'}`}><IconHeart className="h-6 w-6" filled={fav} /></button>
         <button type="button" disabled={!ok} className={`${btn} flex-1`} onClick={addToCart}>{t('product.addToCart')}</button>
         <button type="button" disabled={!ok} className={`${btnDark} flex-1`} onClick={buyNow}>{t('product.buyNow')}</button>

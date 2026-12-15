@@ -42,14 +42,14 @@ export default function Layout() {
   const search = (
     <form onSubmit={submit} className="relative w-full" role="search">
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('nav.search')} enterKeyHint="search"
-        className="w-full rounded-full border border-transparent bg-brand-gray py-2.5 pl-11 pr-4 text-sm outline-none transition focus:border-brand-black focus:bg-white" />
+        className="w-full rounded-full border border-[#e2ebfa] bg-[#f2f6ff] py-3 pl-11 pr-4 text-sm outline-none transition focus:border-[#1769ff] focus:bg-white focus:ring-4 focus:ring-blue-100/70" />
       <IconSearch className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-400" />
     </form>
   )
-  const chip = (on: boolean) => `shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition ${on ? 'bg-brand-red text-white' : 'bg-brand-gray text-brand-black hover:bg-neutral-200'}`
+  const chip = (on: boolean) => `shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition ${on ? 'border-transparent bg-gradient-to-r from-[#168bff] to-[#263fe8] text-white shadow-[0_6px_16px_rgba(23,105,255,.20)]' : 'border-[#e2ebfa] bg-white/85 text-brand-black shadow-sm hover:border-blue-200 hover:bg-blue-50'}`
 
   return (
-    <div className="flex min-h-screen flex-col bg-white pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+    <div className="flex min-h-screen flex-col bg-[#f5f8ff] pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
       {!isSupabaseConfigured && <div className="bg-brand-red px-4 py-2 text-center text-sm text-white">{t('setup.missingEnv')}</div>}
 
       <div className="bg-brand-black text-xs text-neutral-300">
@@ -59,7 +59,7 @@ export default function Layout() {
         </div>
       </div>
 
-      <header className="sticky top-0 z-30 border-b border-neutral-100 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-[#e8effb] bg-white/85 shadow-[0_8px_28px_rgba(36,83,150,.055)] backdrop-blur-xl">
         <div className="mx-auto max-w-7xl px-4">
           <div className="flex h-16 items-center gap-3 md:h-20 md:gap-6">
             <Link to="/" aria-label="LUXCHINA" className="shrink-0"><img src="/logo.png" alt="LUXCHINA" className="h-12 w-auto md:h-16" /></Link>
@@ -81,7 +81,7 @@ export default function Layout() {
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 md:py-8"><Outlet /></main>
 
-      <footer className="bg-brand-black text-neutral-300">
+      <footer className="mt-8 border-t border-[#e2ebfa] bg-[#eaf1ff] text-[#425575]">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-3">
           <div>
             <span className="inline-block rounded-2xl bg-white p-2"><img src="/logo.png" alt="LUXCHINA" className="h-16 w-auto" /></span>
@@ -101,10 +101,10 @@ export default function Layout() {
             </ul>
           </div>
         </div>
-        <p className="border-t border-white/10 py-4 text-center text-xs text-neutral-500">{t('footer.rights')}</p>
+        <p className="border-t border-[#dbe6f8] py-4 text-center text-xs text-[#7183a1]">{t('footer.rights')}</p>
       </footer>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-neutral-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-[#dfe9f9] bg-white/90 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_28px_rgba(36,83,150,.08)] backdrop-blur-xl md:hidden">
         {BOTTOM.map((b) => (
           <NavLink key={b.to} to={b.to} end={b.end}
             className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium transition ${isActive ? 'text-brand-red' : 'text-neutral-500'}`}>

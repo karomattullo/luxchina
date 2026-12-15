@@ -15,9 +15,9 @@ export default function ProductCard({ p }: { p: Product }) {
   const out = inStock && p.stock_quantity <= 0
   const avail = !inStock ? t('availability.by_order') : out ? t('availability.out') : t('availability.in_stock')
   return (
-    <div className="group relative animate-fade-up overflow-hidden rounded-2xl bg-white shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift">
+    <div className="group relative animate-fade-up overflow-hidden rounded-[1.5rem] border border-white/90 bg-gradient-to-br from-white to-[#f7faff] shadow-[0_8px_26px_rgba(36,83,150,.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_34px_rgba(36,83,150,.14)]">
       <Link to={`/product/${p.id}`} className="block">
-        <div className="relative aspect-[4/5] overflow-hidden bg-brand-gray">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-t-[1.5rem] bg-gradient-to-br from-[#edf4ff] to-[#f8faff]">
           {p.images[0] && <img src={p.images[0]} alt={pick(p, 'name')} loading="lazy" className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${out ? 'opacity-60' : ''}`} />}
           <div className="absolute left-2 top-2 flex flex-col items-start gap-1 text-[10px] font-bold text-white">
             {sale && pct > 0 && <span className="rounded-full bg-brand-red px-2 py-0.5">-{pct}%</span>}

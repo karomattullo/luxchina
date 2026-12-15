@@ -61,8 +61,8 @@ export default function Checkout() {
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto max-w-lg animate-fade-up space-y-4 rounded-[2rem] border border-white bg-gradient-to-br from-white to-[#f5f8ff] p-5 shadow-[0_16px_45px_rgba(36,83,150,.11)] md:p-8">
-      <h1 className="text-2xl font-extrabold md:text-3xl">{t('checkout.title')}</h1>
+    <form onSubmit={submit} className="mx-auto max-w-lg animate-fade-up space-y-4 rounded-[2rem] border border-[#e4ecf7] bg-white p-5 shadow-[0_14px_40px_rgba(29,64,116,.075)] md:p-8">
+      <h1 className="text-2xl font-black tracking-tight text-[#14294b] md:text-3xl">{t('checkout.title')}</h1>
       {field('name', 'checkout.name')}
       {field('phone', 'checkout.phone')}
       <label className="block text-sm">
@@ -73,7 +73,7 @@ export default function Checkout() {
         </select>
       </label>
       {f.delivery_method === 'address' && (
-        <div className="space-y-3 rounded-[1.4rem] border border-white bg-[#edf4ff] p-4">
+        <div className="space-y-3 rounded-[1.4rem] border border-[#e3ebf8] bg-[#f2f6ff] p-4">
           <p className="text-sm font-semibold">{t('checkout.addressDelivery')}</p>
           {field('city', 'checkout.city')}
           {field('district', 'checkout.district')}

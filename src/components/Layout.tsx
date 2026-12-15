@@ -20,7 +20,7 @@ function IconLink({ to, label, count = 0, children }: { to: string; label: strin
 const BOTTOM: { to: string; key: DictKey; end?: boolean; icon: ReactNode; badge?: 'cart' | 'fav' }[] = [
   { to: '/', key: 'nav.home', end: true, icon: <IconHome className="h-5 w-5" /> },
   { to: '/catalog', key: 'nav.catalog', icon: <IconGrid className="h-5 w-5" /> },
-  { to: '/favorites', key: 'nav.favorites', icon: <IconHeart className="h-5 w-5" />, badge: 'fav' },
+  { to: '/favorites', key: 'nav.favorites', icon: <IconHeart className="h-5 w-5 text-[#e53945]" />, badge: 'fav' },
   { to: '/cart', key: 'nav.cart', icon: <IconCart className="h-5 w-5" />, badge: 'cart' },
   { to: '/track', key: 'nav.track', icon: <IconUser className="h-5 w-5" /> },
 ]
@@ -45,7 +45,7 @@ export default function Layout() {
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('nav.search')} enterKeyHint="search"
         className="h-10 min-w-0 flex-1 border-0 bg-transparent px-3 text-sm font-medium text-[#14294b] outline-none placeholder:text-[#9aa9bd] focus:ring-0" />
       <button type="submit" aria-label={t('nav.search')} className="flex h-10 shrink-0 items-center justify-center rounded-xl bg-[#1769ff] px-4 text-sm font-bold text-white shadow-[0_4px_12px_rgba(23,105,255,.22)] transition hover:bg-[#0f58e6] active:scale-[.97]">
-        <span className="hidden sm:inline">Ҷустуҷӯ</span><span className="text-lg sm:ml-2">→</span>
+        <span className="hidden sm:inline">{t("nav.searchButton")}</span><span className="text-lg sm:ml-2">→</span>
       </button>
     </form>
   )
@@ -67,7 +67,7 @@ export default function Layout() {
             <div className="hidden max-w-[560px] flex-1 md:block">{search}</div>
             <div className="ml-auto flex items-center gap-2">
               <div className="hidden lg:block"><LangSwitcher /></div>
-              <IconLink to="/favorites" label={t('nav.favorites')} count={favs.length}><IconHeart className="h-5 w-5" /></IconLink>
+              <IconLink to="/favorites" label={t('nav.favorites')} count={favs.length}><IconHeart className="h-5 w-5 text-[#e53945]" /></IconLink>
               <IconLink to="/cart" label={t('nav.cart')} count={count}><IconCart className="h-5 w-5" /></IconLink>
               <span className="hidden sm:block"><IconLink to="/track" label={t('nav.track')}><IconUser className="h-5 w-5" /></IconLink></span>
               <span className="lg:hidden"><LangSwitcher /></span>

@@ -59,7 +59,7 @@ export function Orders() {
       </div>
       {loading && <Loading />}{error && <ErrorBox msg={error} />}
       {!loading && !items.length && <p className="py-10 text-center text-neutral-500">{t('a.noOrders')}</p>}
-      <ul className="divide-y rounded-2xl bg-white shadow-card">
+      <ul className="divide-y rounded-[1.5rem] border border-white bg-white/90 shadow-[0_10px_30px_rgba(36,83,150,.08)]">
         {items.map((o) => (
           <li key={o.id}><Link to={`/admin/orders/${o.id}`} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm hover:bg-brand-gray">
             <span><b>{o.order_number}</b> · {o.customer_name}<br /><span className="text-neutral-500">{[o.phone, o.city].filter(Boolean).join(' · ')} · {new Date(o.created_at).toLocaleDateString('ru-RU')}</span></span>
@@ -121,7 +121,7 @@ export function OrderDetail() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <Link to="/admin/orders" className="text-sm text-neutral-500">← {t('a.back')}</Link>
-      <div className="rounded-2xl bg-white p-5 shadow-card">
+      <div className="rounded-[1.5rem] border border-white bg-gradient-to-br from-white to-[#f5f8ff] p-5 shadow-[0_10px_30px_rgba(36,83,150,.08)]">
         <div className="flex flex-wrap items-center justify-between gap-2"><h1 className="text-xl font-extrabold">{o.order_number}</h1><StatusBadge s={status} /></div>
         <p className="mt-1 text-xs text-neutral-500">{new Date(o.created_at).toLocaleString('ru-RU')}</p>
         <dl className="mt-4 space-y-1 text-sm">
@@ -133,7 +133,7 @@ export function OrderDetail() {
           {o.comment && <div><dt className="inline font-medium">{t('checkout.comment')}: </dt><dd className="inline">{o.comment}</dd></div>}
         </dl>
       </div>
-      <div className="rounded-2xl bg-white p-5 shadow-card">
+      <div className="rounded-[1.5rem] border border-white bg-gradient-to-br from-white to-[#f5f8ff] p-5 shadow-[0_10px_30px_rgba(36,83,150,.08)]">
         <h2 className="mb-2 font-bold">{t('a.items')}</h2>
         <ul className="divide-y text-sm">{items.map((i) => (
           <li key={i.id} className="flex justify-between gap-3 py-2"><span>{i.product_name} {[i.size, i.color].filter(Boolean).join(' · ')} × {i.quantity}</span><span>{money(i.unit_price * i.quantity)}</span></li>))}</ul>

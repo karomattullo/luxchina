@@ -46,8 +46,8 @@ function Login() {
   const [err, setErr] = useState(false); const [busy, setBusy] = useState(false)
   const submit = async (e: FormEvent) => { e.preventDefault(); setBusy(true); setErr(!(await login(email.trim(), pw))); setBusy(false) }
   return (
-    <div className="flex min-h-screen items-center justify-center bg-brand-gray px-4">
-      <form onSubmit={submit} className="w-full max-w-sm animate-fade-up space-y-4 rounded-3xl bg-white p-6 shadow-lift">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-[#f8faff] via-[#edf4ff] to-[#e5eeff] px-4">
+      <form onSubmit={submit} className="w-full max-w-sm animate-fade-up space-y-4 rounded-[2rem] border border-white/90 bg-white/75 p-6 shadow-[0_20px_60px_rgba(36,83,150,.16)] backdrop-blur-xl">
         <img src="/logo.png" alt="LUXCHINA" className="mx-auto h-24" />
         <h1 className="text-center text-lg font-extrabold">{t('admin.login')}</h1>
         <input className={input} type="email" required autoComplete="username" placeholder={t('a.email')} value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -68,12 +68,12 @@ const NAV: { to: string; key: DictKey; end?: boolean }[] = [
 function Shell({ children }: { children: ReactNode }) {
   const { t } = useLang(); const { logout } = useAuth()
   return (
-    <div className="min-h-screen bg-brand-gray">
-      <header className="sticky top-0 z-30 border-b border-neutral-100 bg-white/95 backdrop-blur">
+    <div className="min-h-screen bg-[#f5f8ff]">
+      <header className="sticky top-0 z-30 border-b border-[#e2ebfa] bg-white/85 shadow-[0_8px_28px_rgba(36,83,150,.06)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-2">
           <Link to="/admin"><img src="/logo.png" alt="LUXCHINA" className="h-10" /></Link>
           <nav className="flex flex-1 gap-4 overflow-x-auto text-sm font-medium">
-            {NAV.map((n) => <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `whitespace-nowrap rounded-full px-3 py-1.5 transition ${isActive ? 'bg-brand-red text-white' : 'hover:bg-brand-gray'}`}>{t(n.key)}</NavLink>)}
+            {NAV.map((n) => <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `whitespace-nowrap rounded-full px-3 py-1.5 transition ${isActive ? 'bg-gradient-to-r from-[#168bff] to-[#263fe8] text-white shadow-md shadow-blue-200/60' : 'hover:bg-blue-50'}`}>{t(n.key)}</NavLink>)}
           </nav>
           <LangSwitcher />
           <Link to="/" className="hidden text-sm text-neutral-500 sm:block">{t('a.store')}</Link>
@@ -86,7 +86,7 @@ function Shell({ children }: { children: ReactNode }) {
 }
 
 function Stat({ label, value }: { label: string; value: string | number }) {
-  return <div className="rounded-2xl border-l-4 border-brand-red bg-white p-4 shadow-card"><p className="text-xs text-neutral-500">{label}</p><p className="mt-1 text-2xl font-extrabold md:text-3xl">{value}</p></div>
+  return <div className="rounded-[1.4rem] border border-white border-l-4 border-l-[#1769ff] bg-gradient-to-br from-white to-[#f3f7ff] p-4 shadow-[0_8px_25px_rgba(36,83,150,.08)]"><p className="text-xs text-neutral-500">{label}</p><p className="mt-1 text-2xl font-extrabold md:text-3xl">{value}</p></div>
 }
 
 function Dashboard() {

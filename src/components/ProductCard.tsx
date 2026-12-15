@@ -35,7 +35,7 @@ export default function ProductCard({ p }: { p: Product }) {
             </div>
           )}
           <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
-            {sale && pct > 0 && <span className="rounded-full bg-[#1769ff] px-2.5 py-1 text-[10px] font-extrabold text-white shadow-md">-{pct}%</span>}
+            {sale && pct > 0 && <span className="rounded-full bg-[#e53945] px-2.5 py-1 text-[10px] font-extrabold text-white shadow-md">-{pct}%</span>}
             {p.is_new && <span className="rounded-full bg-[#102344] px-2.5 py-1 text-[9px] font-extrabold tracking-wider text-white shadow-md">NEW</span>}
           </div>
           {out && <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1.5 text-[10px] font-bold text-[#687992] shadow-sm">{avail}</span>}

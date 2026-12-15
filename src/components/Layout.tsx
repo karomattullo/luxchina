@@ -69,7 +69,7 @@ export default function Layout() {
               <div className="hidden lg:block"><LangSwitcher /></div>
               <IconLink to="/favorites" label={t('nav.favorites')} count={favs.length}><IconHeart className="h-5 w-5 text-[#e53945]" /></IconLink>
               <IconLink to="/cart" label={t('nav.cart')} count={count}><IconCart className="h-5 w-5" /></IconLink>
-              <span className="hidden sm:block"><IconLink to="/track" label={t('nav.track')}><IconUser className="h-5 w-5" /></IconLink></span>
+              <span className="hidden sm:block"><IconLink to="/account" label={t('nav.track')}><IconUser className="h-5 w-5" /></IconLink></span>
               <span className="lg:hidden"><LangSwitcher /></span>
             </div>
           </div>

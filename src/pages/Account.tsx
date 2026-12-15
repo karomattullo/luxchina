@@ -4,9 +4,10 @@ import type { Session } from '@supabase/supabase-js'
 import { btn, input, Loading } from '../components/ui'
 import { useLang } from '../i18n'
 import { supabase } from '../lib/supabase'
+import { trackOrder } from '../lib/api'
 
 type Profile = { id: string; role: string; full_name: string | null; phone: string | null }
-type CustomerOrder = { order_number: string; status: string; total: number; created_at: string }
+type CustomerOrder = { order_number: string; status: string; total: number; created_at: string; liveStatusTj?: string; liveStatusRu?: string }
 
 function phoneToEmail(value: string): string {
   const digits = value.replace(/\D/g, '')
@@ -72,14 +73,27 @@ export default function Account() {
       if (!session || session.user.is_anonymous) {
         setProfile(null); setOrders([]); return
       }
-      const [{ data: p, error: pe }, { data: o }] = await Promise.all([
+      const [{ data: p, error: pe }, { data: o, error: oe }] = await Promise.all([
         supabase.from('profiles').select('id, role, full_name, phone').eq('id', session.user.id).maybeSingle(),
         supabase.from('orders').select('order_number, status, total, created_at').eq('user_id', session.user.id).order('created_at', { ascending: false }).limit(30),
       ])
       if (!active) return
-      if (pe) setMessage(copy.profileError)
+      if (pe || oe) setMessage(copy.profileError)
       setProfile(p as Profile | null)
-      setOrders((o ?? []) as CustomerOrder[])
+      const rows = (o ?? []) as CustomerOrder[]
+      // Admin updates the tracking timeline; the legacy orders.status field may not change.
+      // Read the same authoritative tracking history used by the public tracking page.
+      const liveRows = p?.phone ? await Promise.all(rows.map(async (order) => {
+        try {
+          const tracked = await trackOrder(order.order_number, p.phone)
+          const latest = tracked?.history?.[tracked.history.length - 1]
+          return { ...order, liveStatusTj: latest?.name_tj, liveStatusRu: latest?.name_ru }
+        } catch {
+          return order
+        }
+      })) : rows
+      if (!active) return
+      setOrders(liveRows)
     }
     loadAccount().catch(() => { if (active) setMessage(copy.profileError) })
     return () => { active = false }
@@ -167,7 +181,7 @@ export default function Account() {
           <div className="mt-3 divide-y rounded-2xl border border-[#e8eef8]">
             {orders.map(order => <div key={order.order_number} className="grid grid-cols-2 gap-2 p-4 text-sm sm:grid-cols-4">
               <div><p className="text-xs text-slate-400">{copy.date}</p><p className="mt-1 font-semibold">{new Date(order.created_at).toLocaleDateString(tj ? 'tg-TJ' : 'ru-RU')}</p></div>
-              <div><p className="text-xs text-slate-400">{copy.status}</p><p className="mt-1 font-semibold">{order.status}</p></div>
+              <div><p className="text-xs text-slate-400">{copy.status}</p><p className="mt-1 font-semibold">{tj ? (order.liveStatusTj || order.status) : (order.liveStatusRu || order.status)}</p></div>
               <div><p className="text-xs text-slate-400">{copy.total}</p><p className="mt-1 font-semibold">{Number(order.total).toFixed(2)} TJS</p></div>
               <div className="flex items-center"><Link to={`/order/${encodeURIComponent(order.order_number)}`} className="font-bold text-[#1769ff]">{order.order_number}</Link></div>
             </div>)}

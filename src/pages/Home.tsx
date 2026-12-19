@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { IconBox, IconChat, IconTag, IconTruck } from '../components/Icons'
 import ProductCard from '../components/ProductCard'
+import CustomerProductRequest from '../components/CustomerProductRequest'
 import { btn, Empty, ErrorBox, ProductSkeletons } from '../components/ui'
 import { useLang } from '../i18n'
 import type { DictKey } from '../i18n/dict'
@@ -82,6 +83,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <CustomerProductRequest />
 
       <section className="mt-5 grid grid-cols-2 gap-3 md:mt-7 md:grid-cols-4 md:gap-4">
         {BENEFITS.map((b) => <div key={b.title} className="group relative overflow-hidden rounded-[1.5rem] border border-[#e5edf8] bg-white p-4 shadow-[0_6px_22px_rgba(29,64,116,.045)] transition hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(29,64,116,.09)] md:p-5">

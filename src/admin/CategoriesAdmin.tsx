@@ -14,7 +14,7 @@ function Row({ c, onDone, onErr }: { c?: Category; onDone: () => void; onErr: (m
   const up = (k: keyof typeof f) => (e: ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value })
   const save = async () => {
     const payload = { slug: f.slug.trim().toLowerCase(), name_tj: f.name_tj.trim(), name_ru: f.name_ru.trim(), sort_order: Math.floor(Number(f.sort_order)) || 0 }
-    if (!/^[a-z0-9-]+$/.test(payload.slug) || !payload.name_tj || !payload.name_ru) { onErr(t('a.invalid')); return }
+    if (!/^[a-z0-9-]+$/.test(payload.slug) || !payload.name_tj || !payload.name_ru) { onErr(t('a.categoryInvalid')); return }
     const { error } = c ? await supabase.from('categories').update(payload).eq('id', c.id) : await supabase.from('categories').insert(payload)
     if (error) onErr(error.message); else { if (!c) setF(blank); onErr(''); onDone() }
   }
@@ -44,7 +44,7 @@ export default function CategoriesAdmin() {
   return (
     <div>
       {(error || err) && <div className="mb-3"><ErrorBox msg={error ?? err} /></div>}
-      <div className="divide-y rounded-2xl bg-white shadow-card">
+      <div className="divide-y rounded-[1.5rem] border border-white bg-white/90 shadow-[0_10px_30px_rgba(36,83,150,.08)]">
         {data?.map((c) => <Row key={c.id + c.slug} c={c} onDone={() => setTick(tick + 1)} onErr={setErr} />)}
         <Row onDone={() => setTick(tick + 1)} onErr={setErr} />
       </div>

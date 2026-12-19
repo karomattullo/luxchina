@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import type { Category, Product } from '../types/database'
+import type { Banner, Category, Product } from '../types/database'
 
 export const money = (n: number) => `${n.toLocaleString('ru-RU', { maximumFractionDigits: 2 })} TJS`
 export const finalPrice = (p: Pick<Product, 'price' | 'discount_price'>) => p.discount_price ?? p.price
@@ -20,4 +20,10 @@ export async function fetchCategories(): Promise<Category[]> {
   const { data, error } = await supabase.from('categories').select('*').order('sort_order')
   if (error) throw new Error(error.message)
   return data as Category[]
+}
+
+export async function fetchBanners(): Promise<Banner[]> {
+  const { data, error } = await supabase.from('banners').select('*').eq('is_active', true).order('sort_order').order('created_at', { ascending: false })
+  if (error) throw new Error(error.message)
+  return (data ?? []) as Banner[]
 }

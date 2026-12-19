@@ -1,13 +1,24 @@
 import { supabase } from './supabase'
-import type { AdminStats, CreateOrderInput, CreateOrderResult } from '../types/database'
+import type { AdminStats, CreateOrderInput, CreateOrderResult, TrackedOrder } from '../types/database'
 
-// Guest checkout: server validates input and reads prices/stock from the database.
+// v2 creates customer orders for an authenticated session. Anonymous Auth keeps checkout
+// code-free while giving the database the user_id required by create_order_v2.
+async function ensureCheckoutSession(): Promise<void> {
+  const { data: current, error: sessionError } = await supabase.auth.getSession()
+  if (sessionError) throw new Error(sessionError.message)
+  if (current.session) return
+  const { error } = await supabase.auth.signInAnonymously()
+  if (error) throw new Error(`anonymous_sign_in_disabled: ${error.message}`)
+}
+
 export async function createOrder(input: CreateOrderInput): Promise<CreateOrderResult> {
-  const { data, error } = await supabase.rpc('create_order', {
+  await ensureCheckoutSession()
+  const { data, error } = await supabase.rpc('create_order_v2', {
     p_customer: input.customer,
     p_items: input.items,
+    p_idempotency_key: input.idempotencyKey,
   })
-  if (error) throw new Error(error.message) // message is a code like 'out_of_stock'
+  if (error) throw new Error(error.message)
   return data as CreateOrderResult
 }
 
@@ -17,8 +28,14 @@ export async function getAdminStats(): Promise<AdminStats> {
   return data as AdminStats
 }
 
-export async function trackOrder(orderNumber: string, phone: string) {
-  const { data, error } = await supabase.rpc('track_order', { p_order_number: orderNumber, p_phone: phone })
+export async function trackOrder(orderNumber: string, phone: string): Promise<TrackedOrder | null> {
+  const { data, error } = await supabase.rpc('track_order_v2', {
+    p_order_number: orderNumber.trim(),
+    p_phone: phone.trim(),
+  })
   if (error) throw new Error(error.message)
-  return data as import('../types/database').TrackedOrder | null
+  if (data && typeof data === 'object' && 'error' in data) {
+    throw new Error(String((data as { error: string }).error))
+  }
+  return data as TrackedOrder | null
 }

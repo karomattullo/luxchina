@@ -39,7 +39,7 @@ export function Products() {
       </div>
       {loading && <Loading />}{(error || err) && <ErrorBox msg={error ?? err} />}
       {!loading && !items.length && <p className="py-10 text-center text-neutral-500">{t('a.noProducts')}</p>}
-      <ul className="divide-y rounded-2xl bg-white shadow-card">
+      <ul className="divide-y rounded-[1.5rem] border border-white bg-white/90 shadow-[0_10px_30px_rgba(36,83,150,.08)]">
         {items.map((p) => (
           <li key={p.id} className="flex items-center gap-3 p-3 text-sm">
             <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-brand-gray">{p.images[0] && <img src={p.images[0]} alt="" className="h-full w-full object-cover" />}</div>
@@ -110,7 +110,7 @@ export function ProductForm() {
   }
   if (!ready) return <Loading />
   return (
-    <form onSubmit={submit} className="mx-auto max-w-2xl space-y-4 rounded-2xl bg-white p-5 shadow-card">
+    <form onSubmit={submit} className="mx-auto max-w-2xl space-y-4 rounded-[1.5rem] border border-white bg-gradient-to-br from-white to-[#f5f8ff] p-5 shadow-[0_10px_30px_rgba(36,83,150,.08)]">
       <div className="grid gap-4 md:grid-cols-2">
         <L label={t('a.nameTj')}><input className={input} required value={f.name_tj} onChange={txt('name_tj')} /></L>
         <L label={t('a.nameRu')}><input className={input} required value={f.name_ru} onChange={txt('name_ru')} /></L>

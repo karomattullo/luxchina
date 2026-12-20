@@ -9,6 +9,7 @@ import { WA_NUMBER } from '../lib/whatsapp'
 import { useShop } from '../store/shop'
 import { IconCart, IconGrid, IconHeart, IconHome, IconSearch, IconUser } from './Icons'
 import LangSwitcher from './LangSwitcher'
+import CustomerChat from './CustomerChat'
 
 function Badge({ n }: { n: number }) {
   if (n <= 0) return null
@@ -109,6 +110,7 @@ export default function Layout() {
           <span className="relative">{b.icon}<Badge n={b.badge === 'cart' ? count : b.badge === 'fav' ? favs.length : 0} /></span><span className="max-w-full truncate px-1">{t(b.key)}</span>
         </NavLink>)}
       </nav>
+      <CustomerChat />
     </div>
   )
 }

@@ -10,7 +10,8 @@ type Profile = { id: string; role: string; full_name: string | null; phone: stri
 type CustomerOrder = { order_number: string; status: string; total: number; created_at: string; liveStatusTj?: string; liveStatusRu?: string }
 
 function phoneToEmail(value: string): string {
-  const digits = value.replace(/\D/g, '')
+  const entered = value.replace(/\D/g, '')
+  const digits = entered.length === 9 ? `992${entered}` : entered
   if (!/^992\d{9}$/.test(digits)) throw new Error('phone_invalid')
   return `${digits}@phone.luxchina.app`
 }
@@ -44,7 +45,7 @@ export default function Account() {
     empty: tj ? 'Ҳоло фармоише нест.' : 'Пока заказов нет.',
     logout: tj ? 'Баромадан' : 'Выйти',
     loading: tj ? 'Бор шуда истодааст...' : 'Загрузка...',
-    invalid: tj ? 'Рақамро бо формати +992XXXXXXXXX ворид кунед.' : 'Введите номер в формате +992XXXXXXXXX.',
+    invalid: tj ? 'Рақамро бо +992 ё 9 рақами маҳаллӣ ворид кунед.' : 'Введите номер с +992 или 9 местных цифр.',
     created: tj ? 'Аккаунт сохта шуд.' : 'Аккаунт создан.',
     loginError: tj ? 'Рақам ё парол нодуруст аст.' : 'Неверный номер или пароль.',
     registerError: tj ? 'Регистрация иҷро нашуд. Маълумотро санҷед.' : 'Не удалось зарегистрироваться. Проверьте данные.',

@@ -18,16 +18,17 @@ function Badge({ n }: { n: number }) {
 function IconLink({ to, label, count = 0, children }: { to: string; label: string; count?: number; children: ReactNode }) {
   return <Link to={to} aria-label={label} className="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-[#e7eef9] bg-white text-[#17345f] shadow-[0_4px_14px_rgba(27,66,120,.05)] transition hover:-translate-y-0.5 hover:border-blue-200 hover:bg-blue-50">{children}<Badge n={count} /></Link>
 }
-const BOTTOM: { to: string; key: DictKey; end?: boolean; icon: ReactNode; badge?: 'cart' | 'fav' }[] = [
+const BOTTOM: { to: string; key: DictKey | 'accountLabel'; end?: boolean; icon: ReactNode; badge?: 'cart' | 'fav' }[] = [
   { to: '/', key: 'nav.home', end: true, icon: <IconHome className="h-5 w-5" /> },
   { to: '/catalog', key: 'nav.catalog', icon: <IconGrid className="h-5 w-5" /> },
   { to: '/favorites', key: 'nav.favorites', icon: <IconHeart className="h-5 w-5 text-[#e53945]" />, badge: 'fav' },
   { to: '/cart', key: 'nav.cart', icon: <IconCart className="h-5 w-5" />, badge: 'cart' },
   { to: '/track', key: 'nav.track', icon: <IconUser className="h-5 w-5" /> },
+  { to: '/account', key: 'accountLabel', icon: <IconUser className="h-5 w-5" /> },
 ]
 
 export default function Layout() {
-  const { t, pick } = useLang()
+  const { t, pick, lang } = useLang()
   const { count, favs } = useShop()
   const nav = useNavigate()
   const { pathname } = useLocation()
@@ -99,15 +100,15 @@ export default function Layout() {
           <div>
             <h4 className="mb-4 text-xs font-extrabold uppercase tracking-[.18em] text-white">{t('footer.pages')}</h4>
             <ul className="grid grid-cols-2 gap-3 text-sm text-blue-200">
-              {BOTTOM.map((b) => <li key={b.to}><NavLink to={b.to} end={b.end} className="transition hover:text-white">{t(b.key)}</NavLink></li>)}
+              {BOTTOM.map((b) => <li key={b.to}><NavLink to={b.to} end={b.end} className="transition hover:text-white">{b.key === 'accountLabel' ? (lang === 'tj' ? 'Ҳисоб' : 'Аккаунт') : t(b.key)}</NavLink></li>)}
             </ul>
           </div>
         </div>
         <p className="border-t border-white/10 py-5 text-center text-[11px] text-blue-300">{t('footer.rights')}</p>
       </footer>
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[#e3ebf7] bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_rgba(28,62,111,.10)] backdrop-blur-xl md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-[#e3ebf7] bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_rgba(28,62,111,.10)] backdrop-blur-xl md:hidden">
         {BOTTOM.map((b) => <NavLink key={b.to} to={b.to} end={b.end} className={({ isActive }) => `flex flex-col items-center gap-1 py-2.5 text-[10px] font-bold transition ${isActive ? 'text-[#1769ff]' : 'text-[#8392aa]'}`}>
-          <span className="relative">{b.icon}<Badge n={b.badge === 'cart' ? count : b.badge === 'fav' ? favs.length : 0} /></span><span className="max-w-full truncate px-1">{t(b.key)}</span>
+          <span className="relative">{b.icon}<Badge n={b.badge === 'cart' ? count : b.badge === 'fav' ? favs.length : 0} /></span><span className="max-w-full truncate px-1">{b.key === 'accountLabel' ? (lang === 'tj' ? 'Ҳисоб' : 'Аккаунт') : t(b.key)}</span>
         </NavLink>)}
       </nav>
       <CustomerChat />

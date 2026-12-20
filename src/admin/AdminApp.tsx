@@ -83,14 +83,16 @@ function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-[#f5f8ff]">
       <header className="sticky top-0 z-30 border-b border-[#e2ebfa] bg-white/85 shadow-[0_8px_28px_rgba(36,83,150,.06)] backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-2">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-3 py-2 sm:gap-4 sm:px-4">
           <Link to="/admin" className="rounded-lg bg-[#102344] px-3 py-2 text-lg font-black tracking-[-.06em]"><span className="text-white">LUX</span><span className="text-[#4f9bff]">CHINA</span></Link>
-          <nav className="flex flex-1 gap-4 overflow-x-auto text-sm font-medium">
-            {NAV.map((n) => <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `whitespace-nowrap rounded-full px-3 py-1.5 transition ${isActive ? 'bg-gradient-to-r from-[#168bff] to-[#263fe8] text-white shadow-md shadow-blue-200/60' : 'hover:bg-blue-50'}`}>{t(n.key)}</NavLink>)}
+          <nav className="order-3 grid w-full grid-cols-3 gap-1 text-[11px] font-medium sm:order-none sm:flex sm:w-auto sm:flex-1 sm:gap-2 sm:overflow-x-auto sm:text-sm">
+            {NAV.map((n) => <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `flex min-w-0 items-center justify-center whitespace-nowrap rounded-full px-2 py-2 text-center transition sm:px-3 sm:py-1.5 ${isActive ? 'bg-gradient-to-r from-[#168bff] to-[#263fe8] text-white shadow-md shadow-blue-200/60' : 'hover:bg-blue-50'}`}>{t(n.key)}</NavLink>)}
           </nav>
-          <LangSwitcher />
-          <Link to="/" className="hidden text-sm text-neutral-500 sm:block">{t('a.store')}</Link>
-          <button type="button" onClick={logout} className="text-sm text-brand-red">{t('a.logout')}</button>
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            <LangSwitcher />
+            <Link to="/" className="hidden text-sm text-neutral-500 sm:block">{t('a.store')}</Link>
+            <button type="button" onClick={logout} className="text-xs font-semibold text-brand-red sm:text-sm">{t('a.logout')}</button>
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>

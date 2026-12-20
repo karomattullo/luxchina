@@ -123,7 +123,7 @@ export default function CustomerChat() {
           {error && <p role="alert" className="px-3 py-1 text-xs text-red-600">{error}</p>}
           <form onSubmit={send} className="flex gap-2 border-t border-[#e5edf8] bg-white p-3">
             <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={4000}
-              placeholder={tj ? 'Паём нависед...' : 'Напишите сообщение...'}
+              aria-label={tj ? 'Паём' : 'Сообщение'} placeholder={tj ? 'Паём нависед...' : 'Напишите сообщение...'}
               className="min-w-0 flex-1 rounded-xl border border-[#dce7f7] px-3 py-2 text-sm outline-none focus:border-[#1769ff]" />
             <button disabled={busy || !draft.trim()} className="rounded-xl bg-[#1769ff] px-4 text-sm font-bold text-white disabled:opacity-50">{tj ? 'Фиристодан' : 'Отправить'}</button>
           </form>

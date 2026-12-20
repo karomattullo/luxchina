@@ -11,6 +11,7 @@ import { useLoad } from '../lib/useLoad'
 import CategoriesAdmin from './CategoriesAdmin'
 import BannersAdmin from './BannersAdmin'
 import CustomerRequestsAdmin from './CustomerRequestsAdmin'
+import ChatsAdmin from './ChatsAdmin'
 import { adminOrders, adminProducts } from './db'
 import { OrderDetail, Orders, StatusBadge } from './OrdersAdmin'
 import { ProductForm, Products } from './ProductsAdmin'
@@ -73,7 +74,7 @@ function Login() {
 
 const NAV: { to: string; key: DictKey; end?: boolean }[] = [
   { to: '/admin', key: 'a.dashboard', end: true }, { to: '/admin/products', key: 'a.products' },
-  { to: '/admin/orders', key: 'a.orders' }, { to: '/admin/requests', key: 'a.requests' }, { to: '/admin/categories', key: 'a.categories' },
+  { to: '/admin/orders', key: 'a.orders' }, { to: '/admin/requests', key: 'a.requests' }, { to: '/admin/chats', key: 'a.chats' }, { to: '/admin/categories', key: 'a.categories' },
   { to: '/admin/banners', key: 'a.banners' },
 ]
 
@@ -147,6 +148,7 @@ function Gate() {
         <Route path="banners" element={<BannersAdmin />} />
         <Route path="orders" element={<Orders />} />
         <Route path="requests" element={<CustomerRequestsAdmin />} />
+        <Route path="chats" element={<ChatsAdmin />} />
         <Route path="orders/:id" element={<OrderDetail />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>

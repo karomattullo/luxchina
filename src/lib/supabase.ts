@@ -1,12 +1,24 @@
 import { createClient } from '@supabase/supabase-js'
 
-// This Preview is intentionally connected to the LUXCHINA Production project.
-// Checkout and admin actions will affect live Production data.
-const productionUrl = 'https://fbhoiffvepelmqcbexpc.supabase.co'
-const productionAnonKey = 'sb_publishable_CzeyRYwbjqxlJBsQOzLZ5g_N35V99vz'
+// Each Cloudflare Worker must provide its own build-time Supabase project URL
+// and public anon/publishable key. TEST and Production must never share values.
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim()
+const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim()
 
-const url = import.meta.env.VITE_SUPABASE_URL || productionUrl
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || productionAnonKey
+if (!supabaseUrl || !anonKey) {
+  throw new Error('LUXCHINA configuration is incomplete: VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are required.')
+}
 
-export const isSupabaseConfigured = Boolean(url && anonKey)
-export const supabase = createClient(url, anonKey)
+let parsedUrl: URL
+try {
+  parsedUrl = new URL(supabaseUrl)
+} catch {
+  throw new Error('LUXCHINA configuration error: VITE_SUPABASE_URL must be a valid HTTPS URL.')
+}
+
+if (parsedUrl.protocol !== 'https:' || !parsedUrl.hostname.endsWith('.supabase.co')) {
+  throw new Error('LUXCHINA configuration error: VITE_SUPABASE_URL must use an HTTPS Supabase project URL.')
+}
+
+export const isSupabaseConfigured = true
+export const supabase = createClient(parsedUrl.origin, anonKey)

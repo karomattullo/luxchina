@@ -5,6 +5,10 @@ export type OrderStatus = 'new' | 'confirmed' | 'ordered_from_china' | 'in_trans
 export const ORDER_STATUSES: OrderStatus[] = ['new', 'confirmed', 'ordered_from_china', 'in_transit', 'arrived', 'delivered', 'cancelled']
 
 export interface Profile { id: string; role: 'customer' | 'admin'; created_at: string }
+export interface Banner {
+  id: string; title_tj: string; title_ru: string; subtitle_tj: string; subtitle_ru: string
+  image_url: string; link_url: string; sort_order: number; is_active: boolean; created_at: string; updated_at: string
+}
 export interface Category { id: string; slug: string; name_tj: string; name_ru: string; sort_order: number; created_at: string }
 export interface Product {
   id: string; category_id: string | null; name_tj: string; name_ru: string

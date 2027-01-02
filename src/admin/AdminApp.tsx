@@ -16,56 +16,199 @@ import { adminOrders, adminProducts } from './db'
 import { OrderDetail, Orders, StatusBadge } from './OrdersAdmin'
 import { ProductForm, Products } from './ProductsAdmin'
 
-interface Auth { ready: boolean; isAdmin: boolean; login: (e: string, p: string) => Promise<string | null>; logout: () => Promise<void> }
+type MfaMode = 'login' | 'enroll' | 'challenge'
+
+interface Auth {
+  ready: boolean
+  isAdmin: boolean
+  mode: MfaMode
+  qrCode: string
+  secret: string
+  login: (email: string, password: string) => Promise<string | null>
+  verifyCode: (code: string) => Promise<string | null>
+  logout: () => Promise<void>
+}
 const Ctx = createContext<Auth | null>(null)
 
 async function checkAdmin(userId?: string): Promise<{ ok: boolean; reason?: string }> {
   let id = userId
   if (!id) {
     const { data, error } = await supabase.auth.getSession()
-    if (error) return { ok: false, reason: `Session: ${error.message}` }
+    if (error) return { ok: false, reason: \`Session: \${error.message}\` }
     id = data.session?.user.id
   }
   if (!id) return { ok: false, reason: 'Session not found' }
   const { data, error } = await supabase.from('profiles').select('role').eq('id', id).maybeSingle()
-  if (error) return { ok: false, reason: `Profile query: ${error.message}` }
+  if (error) return { ok: false, reason: \`Profile query: \${error.message}\` }
   if (!data) return { ok: false, reason: 'Profile row not found' }
-  if (data.role !== 'admin') return { ok: false, reason: `Profile role is ${String(data.role)}` }
-  return { ok: true } // real protection is RLS in the database; this only decides what to show
+  if (data.role !== 'admin') return { ok: false, reason: \`Profile role is \${String(data.role)}\` }
+  return { ok: true }
 }
 
 function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false)
   const [isAdmin, setAdmin] = useState(false)
-  useEffect(() => { checkAdmin().then((result) => setAdmin(result.ok)).catch(() => setAdmin(false)).finally(() => setReady(true)) }, [])
+  const [mode, setMode] = useState<MfaMode>('login')
+  const [factorId, setFactorId] = useState('')
+  const [qrCode, setQrCode] = useState('')
+  const [secret, setSecret] = useState('')
+
+  const beginMfa = async (): Promise<string | null> => {
+    const { data: aal, error: aalError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+    if (aalError) return \`MFA status: \${aalError.message}\`
+    if (aal.currentLevel === 'aal2') {
+      setAdmin(true)
+      setMode('login')
+      return null
+    }
+
+    const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors()
+    if (factorsError) return \`MFA factors: \${factorsError.message}\`
+    const verified = factors.totp.find((factor) => factor.status === 'verified')
+    if (verified) {
+      setFactorId(verified.id)
+      setMode('challenge')
+      return null
+    }
+
+    // Remove abandoned, unverified setup factors before creating a fresh QR code.
+    for (const factor of factors.totp) {
+      if (factor.status !== 'verified') {
+        const { error } = await supabase.auth.mfa.unenroll({ factorId: factor.id })
+        if (error) return \`Old MFA setup: \${error.message}\`
+      }
+    }
+    const { data: enrollment, error: enrollError } = await supabase.auth.mfa.enroll({
+      factorType: 'totp',
+      friendlyName: 'LUXCHINA Admin',
+    })
+    if (enrollError) return \`MFA enrollment: \${enrollError.message}\`
+    setFactorId(enrollment.id)
+    setQrCode(enrollment.totp.qr_code)
+    setSecret(enrollment.totp.secret)
+    setMode('enroll')
+    return null
+  }
+
+  useEffect(() => {
+    let alive = true
+    const initialize = async () => {
+      const { data } = await supabase.auth.getSession()
+      if (data.session) {
+        const admin = await checkAdmin(data.session.user.id)
+        if (admin.ok) {
+          const problem = await beginMfa()
+          if (problem && alive) await supabase.auth.signOut()
+        } else {
+          await supabase.auth.signOut()
+        }
+      }
+      if (alive) setReady(true)
+    }
+    void initialize()
+    return () => { alive = false }
+  }, [])
+
   const login = async (email: string, password: string) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) return `Auth: ${error.message}`
-    const result = await checkAdmin(data.user.id)
-    if (!result.ok) await supabase.auth.signOut()
-    setAdmin(result.ok)
-    return result.ok ? null : result.reason ?? 'Admin check failed'
+    if (error) return \`Auth: \${error.message}\`
+    const admin = await checkAdmin(data.user.id)
+    if (!admin.ok) {
+      await supabase.auth.signOut()
+      return admin.reason ?? 'Admin check failed'
+    }
+    const problem = await beginMfa()
+    if (problem) {
+      await supabase.auth.signOut()
+      setMode('login')
+      return problem
+    }
+    return null
   }
-  const logout = async () => { await supabase.auth.signOut(); setAdmin(false) }
-  return <Ctx.Provider value={{ ready, isAdmin, login, logout }}>{children}</Ctx.Provider>
+
+  const verifyCode = async (code: string) => {
+    if (!factorId) return 'MFA factor not found. Please sign in again.'
+    const challenge = await supabase.auth.mfa.challenge({ factorId })
+    if (challenge.error) return \`MFA challenge: \${challenge.error.message}\`
+    const verified = await supabase.auth.mfa.verify({
+      factorId,
+      challengeId: challenge.data.id,
+      code: code.replace(/\s/g, ''),
+    })
+    if (verified.error) return \`MFA verification: \${verified.error.message}\`
+    const { data: aal, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+    if (error) return \`MFA assurance: \${error.message}\`
+    if (aal.currentLevel !== 'aal2') return 'MFA was not confirmed at AAL2. Try again.'
+    setQrCode('')
+    setSecret('')
+    setMode('login')
+    setAdmin(true)
+    return null
+  }
+
+  const logout = async () => {
+    await supabase.auth.signOut()
+    setAdmin(false)
+    setMode('login')
+    setFactorId('')
+    setQrCode('')
+    setSecret('')
+  }
+  return <Ctx.Provider value={{ ready, isAdmin, mode, qrCode, secret, login, verifyCode, logout }}>{children}</Ctx.Provider>
 }
 const useAuth = () => { const c = useContext(Ctx); if (!c) throw new Error('no auth'); return c }
 
 function Login() {
   const { t } = useLang()
-  const { login } = useAuth()
-  const [email, setEmail] = useState(''); const [pw, setPw] = useState('')
-  const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false)
-  const submit = async (e: FormEvent) => { e.preventDefault(); setBusy(true); setErr(await login(email.trim(), pw)); setBusy(false) }
+  const { login, verifyCode, mode, qrCode, secret } = useAuth()
+  const [email, setEmail] = useState('')
+  const [pw, setPw] = useState('')
+  const [code, setCode] = useState('')
+  const [err, setErr] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const submitLogin = async (e: FormEvent) => {
+    e.preventDefault()
+    setBusy(true)
+    setErr(await login(email.trim(), pw))
+    setBusy(false)
+  }
+  const submitCode = async (e: FormEvent) => {
+    e.preventDefault()
+    setBusy(true)
+    setErr(await verifyCode(code))
+    setBusy(false)
+  }
+
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-[#f8faff] via-[#edf4ff] to-[#e5eeff] px-4">
-      <form onSubmit={submit} className="w-full max-w-sm animate-fade-up space-y-4 rounded-[2rem] border border-white/90 bg-white/75 p-6 shadow-[0_20px_60px_rgba(36,83,150,.16)] backdrop-blur-xl">
+      <form onSubmit={mode === 'login' ? submitLogin : submitCode} className="w-full max-w-sm animate-fade-up space-y-4 rounded-[2rem] border border-white/90 bg-white/75 p-6 shadow-[0_20px_60px_rgba(36,83,150,.16)] backdrop-blur-xl">
         <div className="mx-auto w-fit rounded-2xl bg-[#102344] px-5 py-3 text-3xl font-black tracking-[-.06em]"><span className="text-white">LUX</span><span className="text-[#4f9bff]">CHINA</span></div>
-        <h1 className="text-center text-lg font-extrabold">{t('admin.login')}</h1>
-        <input className={input} type="email" required autoComplete="username" placeholder={t('a.email')} value={email} onChange={(e) => setEmail(e.target.value)} />
-        <input className={input} type="password" required autoComplete="current-password" placeholder={t('a.password')} value={pw} onChange={(e) => setPw(e.target.value)} />
-        {err && <p className="text-sm text-brand-red">{t('a.loginFail')} ({err})</p>}
-        <button disabled={busy} className={`${btn} w-full`}>{t('admin.login')}</button>
+        {mode === 'login' ? (
+          <>
+            <h1 className="text-center text-lg font-extrabold">{t('admin.login')}</h1>
+            <input className={input} type="email" required autoComplete="username" placeholder={t('a.email')} value={email} onChange={(e) => setEmail(e.target.value)} />
+            <input className={input} type="password" required autoComplete="current-password" placeholder={t('a.password')} value={pw} onChange={(e) => setPw(e.target.value)} />
+            {err && <p className="text-sm text-brand-red">{t('a.loginFail')} ({err})</p>}
+            <button disabled={busy} className={\`\${btn} w-full\`}>{t('admin.login')}</button>
+          </>
+        ) : (
+          <>
+            <h1 className="text-center text-lg font-extrabold">{mode === 'enroll' ? 'Фаъол кардани MFA барои Admin' : 'Тасдиқи дуқадамӣ'}</h1>
+            {mode === 'enroll' ? (
+              <>
+                <p className="text-center text-sm text-neutral-600">QR-кодро бо барномаи Authenticator скан кунед. Агар скан нашавад, калиди зерро дастӣ ворид кунед.</p>
+                {qrCode && <img src={qrCode} alt="MFA QR code" className="mx-auto h-48 w-48 rounded-xl border border-blue-100 bg-white p-2" />}
+                <div className="break-all rounded-xl bg-blue-50 p-3 text-center font-mono text-sm">{secret}</div>
+              </>
+            ) : (
+              <p className="text-center text-sm text-neutral-600">Рамзи 6-рақамаи барномаи Authenticator-ро ворид кунед.</p>
+            )}
+            <input className={input} type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,8}" maxLength={8} required placeholder="000000" value={code} onChange={(e) => setCode(e.target.value.replace(/[^0-9 ]/g, ''))} />
+            {err && <p className="text-sm text-brand-red">{err}</p>}
+            <button disabled={busy || code.replace(/\s/g, '').length < 6} className={\`\${btn} w-full\`}>{mode === 'enroll' ? 'Тасдиқ ва фаъолсозӣ' : 'Тасдиқ ва ворид шудан'}</button>
+          </>
+        )}
         <div className="text-center"><LangSwitcher /></div>
       </form>
     </div>

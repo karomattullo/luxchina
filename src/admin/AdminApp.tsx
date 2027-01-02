@@ -34,14 +34,14 @@ async function checkAdmin(userId?: string): Promise<{ ok: boolean; reason?: stri
   let id = userId
   if (!id) {
     const { data, error } = await supabase.auth.getSession()
-    if (error) return { ok: false, reason: \`Session: \${error.message}\` }
+    if (error) return { ok: false, reason: `Session: ${error.message}` }
     id = data.session?.user.id
   }
   if (!id) return { ok: false, reason: 'Session not found' }
   const { data, error } = await supabase.from('profiles').select('role').eq('id', id).maybeSingle()
-  if (error) return { ok: false, reason: \`Profile query: \${error.message}\` }
+  if (error) return { ok: false, reason: `Profile query: ${error.message}` }
   if (!data) return { ok: false, reason: 'Profile row not found' }
-  if (data.role !== 'admin') return { ok: false, reason: \`Profile role is \${String(data.role)}\` }
+  if (data.role !== 'admin') return { ok: false, reason: `Profile role is ${String(data.role)}` }
   return { ok: true }
 }
 
@@ -55,7 +55,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
 
   const beginMfa = async (): Promise<string | null> => {
     const { data: aal, error: aalError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
-    if (aalError) return \`MFA status: \${aalError.message}\`
+    if (aalError) return `MFA status: ${aalError.message}`
     if (aal.currentLevel === 'aal2') {
       setAdmin(true)
       setMode('login')
@@ -63,7 +63,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors()
-    if (factorsError) return \`MFA factors: \${factorsError.message}\`
+    if (factorsError) return `MFA factors: ${factorsError.message}`
     const verified = factors.totp.find((factor) => factor.status === 'verified')
     if (verified) {
       setFactorId(verified.id)
@@ -75,14 +75,14 @@ function AuthProvider({ children }: { children: ReactNode }) {
     for (const factor of factors.totp) {
       if (factor.status !== 'verified') {
         const { error } = await supabase.auth.mfa.unenroll({ factorId: factor.id })
-        if (error) return \`Old MFA setup: \${error.message}\`
+        if (error) return `Old MFA setup: ${error.message}`
       }
     }
     const { data: enrollment, error: enrollError } = await supabase.auth.mfa.enroll({
       factorType: 'totp',
       friendlyName: 'LUXCHINA Admin',
     })
-    if (enrollError) return \`MFA enrollment: \${enrollError.message}\`
+    if (enrollError) return `MFA enrollment: ${enrollError.message}`
     setFactorId(enrollment.id)
     setQrCode(enrollment.totp.qr_code)
     setSecret(enrollment.totp.secret)
@@ -111,7 +111,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (email: string, password: string) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) return \`Auth: \${error.message}\`
+    if (error) return `Auth: ${error.message}`
     const admin = await checkAdmin(data.user.id)
     if (!admin.ok) {
       await supabase.auth.signOut()
@@ -129,15 +129,15 @@ function AuthProvider({ children }: { children: ReactNode }) {
   const verifyCode = async (code: string) => {
     if (!factorId) return 'MFA factor not found. Please sign in again.'
     const challenge = await supabase.auth.mfa.challenge({ factorId })
-    if (challenge.error) return \`MFA challenge: \${challenge.error.message}\`
+    if (challenge.error) return `MFA challenge: ${challenge.error.message}`
     const verified = await supabase.auth.mfa.verify({
       factorId,
       challengeId: challenge.data.id,
       code: code.replace(/\s/g, ''),
     })
-    if (verified.error) return \`MFA verification: \${verified.error.message}\`
+    if (verified.error) return `MFA verification: ${verified.error.message}`
     const { data: aal, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
-    if (error) return \`MFA assurance: \${error.message}\`
+    if (error) return `MFA assurance: ${error.message}`
     if (aal.currentLevel !== 'aal2') return 'MFA was not confirmed at AAL2. Try again.'
     setQrCode('')
     setSecret('')
@@ -160,7 +160,7 @@ const useAuth = () => { const c = useContext(Ctx); if (!c) throw new Error('no a
 
 function Login() {
   const { t } = useLang()
-  const { login, verifyCode, mode, qrCode, secret } = useAuth()
+  const { login, verifyCode, logout, mode, qrCode, secret } = useAuth()
   const [email, setEmail] = useState('')
   const [pw, setPw] = useState('')
   const [code, setCode] = useState('')
@@ -190,7 +190,7 @@ function Login() {
             <input className={input} type="email" required autoComplete="username" placeholder={t('a.email')} value={email} onChange={(e) => setEmail(e.target.value)} />
             <input className={input} type="password" required autoComplete="current-password" placeholder={t('a.password')} value={pw} onChange={(e) => setPw(e.target.value)} />
             {err && <p className="text-sm text-brand-red">{t('a.loginFail')} ({err})</p>}
-            <button disabled={busy} className={\`\${btn} w-full\`}>{t('admin.login')}</button>
+            <button disabled={busy} className={`${btn} w-full`}>{t('admin.login')}</button>
           </>
         ) : (
           <>
@@ -206,7 +206,8 @@ function Login() {
             )}
             <input className={input} type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,8}" maxLength={8} required placeholder="000000" value={code} onChange={(e) => setCode(e.target.value.replace(/[^0-9 ]/g, ''))} />
             {err && <p className="text-sm text-brand-red">{err}</p>}
-            <button disabled={busy || code.replace(/\s/g, '').length < 6} className={\`\${btn} w-full\`}>{mode === 'enroll' ? 'Тасдиқ ва фаъолсозӣ' : 'Тасдиқ ва ворид шудан'}</button>
+            <button disabled={busy || code.replace(/\s/g, '').length < 6} className={`${btn} w-full`}>{mode === 'enroll' ? 'Тасдиқ ва фаъолсозӣ' : 'Тасдиқ ва ворид шудан'}</button>
+            <button type="button" disabled={busy} onClick={() => void logout()} className="w-full rounded-xl py-2 text-sm font-semibold text-neutral-500 hover:bg-neutral-100">Баромадан</button>
           </>
         )}
         <div className="text-center"><LangSwitcher /></div>
